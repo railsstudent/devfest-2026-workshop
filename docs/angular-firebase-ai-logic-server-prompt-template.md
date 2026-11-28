@@ -60,7 +60,7 @@ Duration: 2
 ### Enable Firebase AI Logic
 
 1. In the Firebase Console sidebar, navigate to **Firebase -> AI Services -> AI Logic -> Get Started**.
-2. Enable the **Gemini Developer API** provider. Click the **Get started with this API** button.
+2. Enable the **Gemini Developer API** and **Agent Platform Gemini API** provider. Click the **Get started with this API** button.
 
    <img src="images/enable-api.png" alt="Enable Gemini Developer API" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
 

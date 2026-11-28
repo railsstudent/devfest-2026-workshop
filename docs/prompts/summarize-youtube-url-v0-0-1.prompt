@@ -1,0 +1,23 @@
+---
+model: "gemini-3.8-flash"
+config:
+  thinkingConfig:
+    thinkingLevel: high
+    includeThoughts: false
+location: global
+input:
+  schema:
+     url: string
+     mime_type: string
+output:
+  format: json
+  schema:
+    summary: string, summary of the URL
+    topic?: string, topic of the URL
+    tags(array, list of tags relevant to the video): string
+---
+{{role "system"}}
+You are an expert at summarizing videos, finding the topic, and generating tags relevant to their content. The user provides the URL and MIME type below. 
+
+{{role "user"}}
+{{media url="url" mimetype="mime_type"}}

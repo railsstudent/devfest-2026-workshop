@@ -1,0 +1,19 @@
+---
+model: "gemini-nano-banana-2.1"
+config:
+  candidateCount: 1
+  thinkingConfig:
+    thinkingLevel: MEDIUM
+    includeThoughts: false
+tools:
+  - googleSearch
+responseModalities: ["IMAGE"]
+location: global
+input:
+  schema:
+    country: string, The country name.
+---
+First, use Google Search to look up and verify: (1) the top 9 most iconic traditional dishes of {{country}}, their exact names, and their authentic visual presentation, and (2) the national flag, iconic landmarks, and traditional cultural symbols of {{country}}. Then generate a vintage editorial food poster, "Top 9 Dishes of {{country}}", aged parchment beige background, 3x3 grid layout of hyper-realistic photographed dishes each on a rustic ceramic plate, bold black and dark red serif        typography for title, large country name in distressed slab-serif font, national flag top-left corner, iconic country landmarks illustrated in vintage engraving style as decorative header and footer borders, small cultural icon illustrations in corners (traditional figures, instruments, architecture), diamond ornamental dividers between sections, bold dish name caption beneath each photo, warm golden lighting on food, ultra-detailed, editorial infographic style.
+
+Apply this aspect ratio to the image: 2:3.
+Apply this resolution to the image: 512.

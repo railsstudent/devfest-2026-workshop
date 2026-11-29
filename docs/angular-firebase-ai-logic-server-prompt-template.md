@@ -114,13 +114,65 @@ To use Gemini models and features in Firebase AI Logic, link your redeemed Googl
 
 <!-- ------------------------ -->
 
-## Part 1: Create Server Prompt Templates
+## Part 1: Create Server Prompt Templates via Cloud Shell
 
-Duration: 10
+Duration: 4
 
-In the Firebase Console sidebar, navigate to **Firebase -> AI Logic -> Prompt templates**:
+Instead of creating all three templates manually one by one, you can create them in a few seconds using **Cloud Shell** directly inside the Firebase Console, then inspect and test them in the UI.
 
-You will create three Server Prompt Templates. For each template, copy the code blocks below into the corresponding sections in the Firebase Console UI:
+1. In the Firebase Console top-right bar, click the **Cloud Shell** (`>_`) icon (click **Authorize** if prompted).
+2. Run these three short commands in Cloud Shell to download and run the template creation script:
+
+```bash
+REPO="https://raw.githubusercontent.com/railsstudent/devfest-2026-workshop/main"
+curl -sO "$REPO/docs/prompts/create-templates.mjs"
+node create-templates.mjs
+```
+
+3. Verify the output prints your Firebase **Project ID** and creates all three templates (`country-animal-guide-v0-0-1`, `country-food-guide-v0-0-1`, and `summarize-youtube-url-v0-0-1`):
+
+   * If `Project:` shows a different project, re-run with your Firebase Project ID explicitly:
+
+```bash
+PROJECT_ID=<your-firebase-project-id> node create-templates.mjs
+```
+
+4. In the Firebase Console sidebar, navigate to (or refresh) **Firebase -> AI Logic -> Prompt templates**. You should see all three templates listed.
+5. Open each template to review its **Configuration** and **Prompt text**, then paste its **Prompt input** JSON below and click **Create formatted test request** -> **Run Prompt test** to verify it:
+
+   * **`country-animal-guide-v0-0-1`** and **`country-food-guide-v0-0-1`**:
+
+```json
+{
+  "country": "Malaysia"
+}
+```
+
+   <img src="images/server-template-input.png" alt="Input payload for the prompt" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+   <img src="images/server-template-response.png" alt="Server template test response" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+   * **`summarize-youtube-url-v0-0-1`**:
+
+```json
+{
+  "mime_type": "video/mp4",
+  "url": "https://www.youtube.com/watch?v=BHGTA6ZEls4"
+}
+```
+
+<!-- ------------------------ -->
+
+## Part 1: Manual Fallback — Create Server Prompt Templates
+
+Duration: 0
+
+> aside positive
+> **Skip this step** if all three templates were created and verified via Cloud Shell in the previous step.
+
+If Cloud Shell is unavailable or slow on conference Wi-Fi, follow the manual steps below in **Firebase -> AI Logic -> Prompt templates**.
+
+For each template, copy the code blocks below into the corresponding sections in the Firebase Console UI:
 
 * Copy the **Configuration** (`yaml`) block into the **Configuration** section.
 * Copy the **Prompt text** block into the **Prompt text** section.

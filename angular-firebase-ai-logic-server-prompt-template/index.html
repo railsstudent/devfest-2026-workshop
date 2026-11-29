@@ -1002,23 +1002,23 @@ npm run firebase:emulators:start
           <p>Now that <code>FirebaseApp</code> and <code>AppCheck</code> are initialized, create the Firebase AI Logic backend instance in <code>ConfigService</code> so the rest of your app can access it via <code>aiBackend</code>.</p>
 <ol>
 <li>Open <code>src/app/core/firebase/config.service.ts</code>:<ul>
-<li>At the top of the file, import <code>getAI</code> and <code>GoogleAIBackend</code> from <code>&#39;firebase/ai&#39;</code>:</li>
+<li>At the top of the file, import <code>getAI</code> and <code>AgentPlatformBackend</code> from <code>&#39;firebase/ai&#39;</code>:</li>
 </ul>
 </li>
 </ol>
-<pre><code class="language-typescript">import { getAI, GoogleAIBackend } from &#39;firebase/ai&#39;;
+<pre><code class="language-typescript">import { getAI, AgentPlatformBackend } from &#39;firebase/ai&#39;;
 </code></pre>
 <ul>
 <li>Inside <code>initialize()</code> (right below <code>initializeAppCheck(...)</code>), initialize <code>this.#ai</code>:</li>
 </ul>
 <pre><code class="language-typescript">    this.#ai = getAI(this.#firebaseApp, {
-      backend: new GoogleAIBackend(),
+      backend: new AgentPlatformBackend(&#39;global&#39;),
       useLimitedUseAppCheckTokens: true,
     });
 </code></pre>
-<aside class="callout callout-positive"><p><strong>Why <code>GoogleAIBackend</code> and <code>useLimitedUseAppCheckTokens</code>?</strong></p>
+<aside class="callout callout-positive"><p><strong>Why <code>AgentPlatformBackend</code> and <code>useLimitedUseAppCheckTokens</code>?</strong></p>
 <ul>
-<li><strong><code>new GoogleAIBackend()</code></strong>: Connects Firebase AI Logic to the Gemini Developer API backend.</li>
+<li><strong><code>new AgentPlatformBackend(&#39;global&#39;)</code></strong>: Connects Firebase AI Logic to the Agent Platform Gemini API backend.</li>
 <li><strong><code>useLimitedUseAppCheckTokens: true</code></strong>: Requests single-use App Check tokens for AI Logic calls, adding replay protection for sensitive generative AI endpoints.</li>
 </ul>
 </aside>

@@ -642,24 +642,24 @@ Duration: 2
 Now that `FirebaseApp` and `AppCheck` are initialized, create the Firebase AI Logic backend instance in `ConfigService` so the rest of your app can access it via `aiBackend`.
 
 1. Open `src/app/core/firebase/config.service.ts`:
-   * At the top of the file, import `getAI` and `GoogleAIBackend` from `'firebase/ai'`:
+   * At the top of the file, import `getAI` and `AgentPlatformBackend` from `'firebase/ai'`:
 
 ```typescript
-import { getAI, GoogleAIBackend } from 'firebase/ai';
+import { getAI, AgentPlatformBackend } from 'firebase/ai';
 ```
 
    * Inside `initialize()` (right below `initializeAppCheck(...)`), initialize `this.#ai`:
 
 ```typescript
     this.#ai = getAI(this.#firebaseApp, {
-      backend: new GoogleAIBackend(),
+      backend: new AgentPlatformBackend('global'),
       useLimitedUseAppCheckTokens: true,
     });
 ```
 
 > aside positive
-> **Why `GoogleAIBackend` and `useLimitedUseAppCheckTokens`?**
-> * **`new GoogleAIBackend()`**: Connects Firebase AI Logic to the Gemini Developer API backend.
+> **Why `AgentPlatformBackend` and `useLimitedUseAppCheckTokens`?**
+> * **`new AgentPlatformBackend('global')`**: Connects Firebase AI Logic to the Agent Platform Gemini API backend.
 > * **`useLimitedUseAppCheckTokens: true`**: Requests single-use App Check tokens for AI Logic calls, adding replay protection for sensitive generative AI endpoints.
 
 **What this means:** Initializes your `AI` backend singleton on `ConfigService` with App Check protection enabled, ready for services to call `configService.aiBackend`.

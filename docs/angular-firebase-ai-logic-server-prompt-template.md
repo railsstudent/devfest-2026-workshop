@@ -896,7 +896,7 @@ Verify that the entire local stack works end-to-end before testing Remote Config
 1. Open `http://localhost:5005` in your browser.
 2. **Test Country Guide**: Enter a country (for example, `Japan`) and click **Generate**. Verify that the app displays the dish description, the generated food image (`country-food-guide-v0-0-1`), and the Google Search grounding sources.
 
-3. **Test YouTube Summarizer**: Paste a public YouTube URL and click **Generate Summary**. Verify that `summarize-youtube-url-v0-0-1` returns a concise summary.
+3. **Test YouTube Summarizer**: Paste a public YouTube URL (for example, `https://www.youtube.com/watch?v=cGuyrANVi4A`) and click **Generate Summary**. Verify that `summarize-youtube-url-v0-0-1` returns a concise summary.
 
 **What this means:** Confirms the full pipeline—App Check debug token -> Remote Config template IDs -> AI Logic Server Prompt Templates -> grounded multimodal UI output—works together locally.
 
@@ -959,9 +959,12 @@ npm run config:push
 
 <!-- ------------------------ -->
 
-## Part 2: Add Real-Time Remote Config Listener & Revert Without Refresh
+## Bonus: Add Real-Time Remote Config Listener & Revert Without Refresh
 
 Duration: 5
+
+> aside positive
+> **Optional Bonus:** If we are short on time during the workshop, you can skip this step—your app already supports switching Server Prompt Templates via Remote Config on refresh. Try this if you finish early or after the session!
 
 Finally, add a real-time Remote Config listener in `ConfigService` so updates to `AppRemoteConfig` take effect in-memory **without refreshing the page**, then revert `countryTemplateId` back to `country-food-guide-v0-0-1`.
 

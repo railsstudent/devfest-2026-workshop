@@ -1070,7 +1070,6 @@ const ONE_HOUR_IN_MILLISECONDS = SECONDS * SECONDS * MILLISECONDS;
         summarizeTemplateId: getString(rc, &#39;summarizeTemplateId&#39;),
         countryTemplateId: getString(rc, &#39;countryTemplateId&#39;),
       });
-      console.log(this.#appConfig());
     } catch (e) {
       console.warn(&#39;Remote Config fetch timed out or failed. Using defaults:&#39;, e);
     }

@@ -161,189 +161,8 @@ PROJECT_ID=<your-firebase-project-id> node create-templates.mjs
 }
 ```
 
-<!-- ------------------------ -->
-
-## Part 1: Manual Fallback — Create Server Prompt Templates
-
-Duration: 0
-
 > aside positive
-> **Skip this step** if all three templates were created and verified via Cloud Shell in the previous step.
-
-If Cloud Shell is unavailable or slow on conference Wi-Fi, follow the manual steps below in **Firebase -> AI Logic -> Prompt templates**.
-
-For each template, copy the code blocks below into the corresponding sections in the Firebase Console UI:
-
-* Copy the **Configuration** (`yaml`) block into the **Configuration** section.
-* Copy the **Prompt text** block into the **Prompt text** section.
-* Copy the **Prompt input** (`json`) block into the **Prompt input** section.
-
-1. Click **Create Template -> Blank Template**.
-
----
-
-### a) Country Animal Guide (`country-animal-guide-v0-0-1`)
-
-* **Template Name**: Country Animal Guide
-* **Template ID**: country-animal-guide-v0-0-1
-
-* **Configuration**:
-
-```yaml
-model: "gemini-nano-banana-2.1"
-config:
-  candidateCount: 1
-  thinkingConfig:
-    thinkingLevel: MEDIUM
-    includeThoughts: false
-tools:
-  - googleSearch
-responseModalities: ["IMAGE"]
-location: global
-input:
-  schema:
-    country: string, The country name.
-```
-
-The configuration specifies the model name (Nano Banana 2.1), thinking configuration, Google Search grounding tool, response modalities (image), and input payload.
-
-The Google Search tool is used to verify the country map outline, national flag, and native animals.
-The input payload is a JSON object with a `country` property.
-
-<img src="images/server-template-config.png" alt="YAML configuration of the template" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
-
-* **Prompt text**:
-
-```text
-First, use Google Search to look up and verify: (1) the accurate geographic map outline and national flag of {{country}}, and (2) the most iconic native wild animals of {{country}}, their exact scientific names, natural habitat regions, and current IUCN Red List conservation status. Then, generate a hyper-realistic 3D animal guide infographic poster for {{country}}. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. The most iconic native wild animals of {{country}} are placed as highly detailed, photorealistic 3D sculpted miniature figures at their correct geographic habitats across the map — each animal must be anatomically accurate, instantly recognizable, and true to its natural environment. The terrain biomes change across the map to reflect each animal’s habitat. White paths connect the key regions across the terrain. Around the map, floating 3D decorative props are scattered: a pair of binoculars, a nature field journal, animal paw prints, a magnifying glass, and a postage stamp seal reading "Animal Guide to {{country}}" The national flag of {{country}} is shown as a small realistic folded flag in the upper right corner. Each animal has a bold black label on the map, and beside the map, each animal has a neat checklist showing: common name, scientific name, conservation status, and habitat region — in clean sans-serif typography. A large bold title at the top reads: “ANIMAL GUIDE TO {{country}}" in black uppercase typography with the word {{country}} in heavy bold. The overall aesthetic is premium editorial nature content — soft studio lighting, photorealistic 3D render, white/light gray background, clean layout.
-
-Apply this aspect ratio to the image: 1:1.
-Apply this resolution to the image: 512.
-```
-
-<img src="images/server-template-prompt.png" alt="Prompt Text" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
-
-* **Prompt input**:
-
-```json
-{
-  "country": "Malaysia"
-}
-```
-
-<img src="images/server-template-input.png" alt="Input payload for the prompt" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
-
-Click the **Save template** button to save all the changes.
-
-**Verify and Test:**
-
-1. Click **Create formatted test request** to verify the request.
-2. Click **Run Prompt test** to get the result.
-
-   <img src="images/server-template-response.png" alt="Server template test response" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
-
----
-
-### b) Country Food Guide (`country-food-guide-v0-0-1`)
-
-* **Template Name**: Country Food Guide
-* **Template ID**: country-food-guide-v0-0-1
-
-* **Configuration**:
-
-```yaml
-model: "gemini-nano-banana-2.1"
-config:
-  candidateCount: 1
-  thinkingConfig:
-    thinkingLevel: MEDIUM
-    includeThoughts: false
-tools:
-  - googleSearch
-responseModalities: ["IMAGE"]
-location: global
-input:
-  schema:
-    country: string, The country name.
-```
-
-* **Prompt text**:
-
-```text
-First, use Google Search to look up and verify: (1) the top 9 most iconic traditional dishes of {{country}}, their exact names, and their authentic visual presentation, and (2) the national flag, iconic landmarks, and traditional cultural symbols of {{country}}. Then generate a vintage editorial food poster, "Top 9 Dishes of {{country}}", aged parchment beige background, 3x3 grid layout of hyper-realistic photographed dishes each on a rustic ceramic plate, bold black and dark red serif typography for title, large country name in distressed slab-serif font, national flag top-left corner, iconic country landmarks illustrated in vintage engraving style as decorative header and footer borders, small cultural icon illustrations in corners (traditional figures, instruments, architecture), diamond ornamental dividers between sections, bold dish name caption beneath each photo, warm golden lighting on food, ultra-detailed, editorial infographic style.
-
-Apply this aspect ratio to the image: 2:3.
-Apply this resolution to the image: 512.
-```
-
-* **Prompt input**:
-
-```json
-{
-  "country": "Malaysia"
-}
-```
-
-Click the **Save template** button to save all the changes.
-
-**Verify and Test:**
-
-1. Click **Create formatted test request** to verify the request.
-2. Click **Run Prompt test** to get the result.
-
----
-
-### c) Summarize YouTube URL (`summarize-youtube-url-v0-0-1`)
-
-* **Template Name**: Summarize YouTube URL
-* **Template ID**: summarize-youtube-url-v0-0-1
-
-* **Configuration**:
-
-```yaml
-model: "gemini-3.8-flash"
-config:
-  thinkingConfig:
-    thinkingLevel: HIGH
-    includeThoughts: false
-location: global
-input:
-  schema:
-     url: string
-     mime_type: string
-output:
-  format: json
-  schema:
-    summary: string, summary of the URL
-    topic?: string, topic of the URL
-    tags(array, list of tags relevant to the video): string
-```
-
-* **Prompt text** (contains system instruction and user prompt):
-
-```text
-{{role "system"}}
-You are an expert at summarizing videos, finding the topic, and generating tags relevant to their content. The user provides the URL and MIME type below. 
-
-{{role "user"}}
-{{media url="url" mimetype="mime_type"}}
-```
-
-* **Prompt input**:
-
-```json
-{
-  "mime_type": "video/mp4",
-  "url": "https://www.youtube.com/watch?v=BHGTA6ZEls4"
-}
-```
-
-Click the **Save template** button to save all the changes.
-
-**Verify and Test:**
-
-1. Click **Create formatted test request** to verify the request.
-2. Click **Run Prompt test** to get the result.
+> **Cloud Shell unavailable?** See **Appendix: Manual Fallback — Create Server Prompt Templates** at the end of this codelab to create the templates manually in the Firebase Console.
 
 <!-- ------------------------ -->
 
@@ -520,17 +339,16 @@ Because your Firebase project enforces **App Check**, initializing Firebase loca
 3. Save the debug token in `firebase/.env` and regenerate `public/firebase.config.json` (see [Use App Check with the debug provider](https://firebase.google.com/docs/ai-logic/app-check?api=dev)).
 
 1. Open `src/app/core/firebase/config.service.ts`:
-   * At the top of the file, import `firebaseConfig` from `'@/public/firebase.config.json'` (enabled via `"resolveJsonModule": true` in `tsconfig.json`) and `initializeApp` from `'firebase/app'`:
+   * Open `public/firebase.config.json` to inspect its contents, then at the top of `config.service.ts`, import `firebaseConfig` from `'@/public/firebase.config.json'` (enabled via `"resolveJsonModule": true` in `tsconfig.json`):
 
 ```typescript
 import firebaseConfig from '@/public/firebase.config.json';
-import { initializeApp } from 'firebase/app';
 ```
 
-   * Inside `ConfigService` (below `get app()`), add the `initialize()` method:
+   * Inside `ConfigService`, replace the body of `initialize()`:
 
 ```typescript
-  initialize(): void {
+  async initialize(): Promise<void> {
     // Prevent double initialization
     if (this.#firebaseApp) {
       return;
@@ -539,18 +357,13 @@ import { initializeApp } from 'firebase/app';
   }
 ```
 
-2. Open `src/app/app.config.ts`:
-   * At the top of the file, add `inject` and `provideAppInitializer` to the `'@angular/core'` import, and import `ConfigService`:
+2. Open `src/app/app.config.ts` and add `provideAppInitializer` inside `appConfig.providers` after `provideRouter(...)` so Angular waits for `ConfigService.initialize()` at application startup:
 
 ```typescript
-import { inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { ConfigService } from './core/firebase/config.service';
-```
-
-   * Inside `appConfig.providers`, add `provideAppInitializer` after `provideRouter(...)` so Angular calls `ConfigService.initialize()` at application startup:
-
-```typescript
-    provideAppInitializer(() => inject(ConfigService).initialize()),
+    provideAppInitializer(async () => {
+      const configService = inject(ConfigService);
+      await configService.initialize();
+    }),
 ```
 
 **What this means:** Initializes your `FirebaseApp` singleton once at Angular application startup using the locally generated `public/firebase.config.json`.
@@ -561,14 +374,7 @@ import { ConfigService } from './core/firebase/config.service';
 
 Duration: 4
 
-1. Open `src/app/core/firebase/config.service.ts`:
-   * At the top of the file, import `initializeAppCheck` and `ReCaptchaEnterpriseProvider` from `'firebase/app-check'`:
-
-```typescript
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
-```
-
-   * Inside `initialize()` (right below `this.#firebaseApp = initializeApp(firebaseConfig.app);`), configure `FIREBASE_APPCHECK_DEBUG_TOKEN` and initialize App Check:
+1. Open `src/app/core/firebase/config.service.ts` and inside `initialize()` (right below `this.#firebaseApp = initializeApp(firebaseConfig.app);`), configure `FIREBASE_APPCHECK_DEBUG_TOKEN` and initialize App Check:
 
 ```typescript
     // configure app check debug token
@@ -584,7 +390,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-ch
 > aside positive
 > **Why does `'dummyKey'` in `ReCaptchaEnterpriseProvider` work here?** `initializeAppCheck()` requires a provider instance such as `ReCaptchaEnterpriseProvider`. However, when `FIREBASE_APPCHECK_DEBUG_TOKEN` is set, the Firebase App Check SDK intercepts token requests and exchanges your local debug token instead of calling reCAPTCHA Enterprise. In a production deployment, you replace `'dummyKey'` with a real reCAPTCHA Enterprise site key created in Google Cloud (see [Get started using App Check with reCAPTCHA Enterprise on web apps](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider) if you are interested in configuring this provider).
 
-2. If your app is currently running, stop it (`Ctrl+C`), then start the Firebase App Hosting emulator to restart the app:
+2. If the Firebase App Hosting emulator is not already running, start it:
 
 ```bash
 npm run firebase:emulators:start
@@ -619,11 +425,10 @@ APP_FIREBASE_WEB_APP_NAME="<App nickname>"
 APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"
 ```
 
-2. Regenerate `public/firebase.config.json` so `"appCheckDebugToken"` contains your registered UUID, then restart the emulator:
+2. In a separate terminal, regenerate `public/firebase.config.json` so `"appCheckDebugToken"` contains your registered UUID (the running emulator hot-reloads the change automatically; refresh `http://localhost:5005` if needed):
 
 ```bash
 npm run config:generate
-npm run firebase:emulators:start
 ```
 
 > aside positive
@@ -641,14 +446,7 @@ Duration: 2
 
 Now that `FirebaseApp` and `AppCheck` are initialized, create the Firebase AI Logic backend instance in `ConfigService` so the rest of your app can access it via `aiBackend`.
 
-1. Open `src/app/core/firebase/config.service.ts`:
-   * At the top of the file, import `getAI` and `AgentPlatformBackend` from `'firebase/ai'`:
-
-```typescript
-import { getAI, AgentPlatformBackend } from 'firebase/ai';
-```
-
-   * Inside `initialize()` (right below `initializeAppCheck(...)`), initialize `this.#ai`:
+1. Open `src/app/core/firebase/config.service.ts` and inside `initialize()` (right below `initializeAppCheck(...)`), initialize `this.#ai`:
 
 ```typescript
     this.#ai = getAI(this.#firebaseApp, {
@@ -672,23 +470,13 @@ Duration: 4
 
 Next, update `ConfigService` to fetch your Remote Config parameters and store them in the `#appConfig` signal (`AppRemoteConfig`), which is exposed as the read-only `appConfig` signal.
 
-1. Open `src/app/core/firebase/config.service.ts` and add the Remote Config imports (`remoteConfigDefault`, `isDevMode`, and `firebase/remote-config`):
+1. Open `public/remote-config-defaults.json` to inspect its fallback template IDs, then open `src/app/core/firebase/config.service.ts` and import `remoteConfigDefault` at the top of the file:
 
 ```typescript
 import remoteConfigDefault from '@/public/remote-config-defaults.json';
-import { isDevMode, Service, signal } from '@angular/core';
-import { fetchAndActivate, getRemoteConfig, getString } from 'firebase/remote-config';
 ```
 
-2. Add the cache-duration constants above `@Service()`:
-
-```typescript
-const SECONDS = 60;
-const MILLISECONDS = 1000;
-const ONE_HOUR_IN_MILLISECONDS = SECONDS * SECONDS * MILLISECONDS;
-```
-
-3. At the end of `initialize()`, call `await this.loadRemoteConfig();`:
+2. At the end of `initialize()`, call `await this.loadRemoteConfig();`:
 
 ```typescript
   async initialize(): Promise<void> {
@@ -698,7 +486,7 @@ const ONE_HOUR_IN_MILLISECONDS = SECONDS * SECONDS * MILLISECONDS;
   }
 ```
 
-4. Add the `private async loadRemoteConfig()` method to `ConfigService`:
+3. Add the `private async loadRemoteConfig()` method to `ConfigService`:
 
 ```typescript
   private async loadRemoteConfig(): Promise<void> {
@@ -717,15 +505,6 @@ const ONE_HOUR_IN_MILLISECONDS = SECONDS * SECONDS * MILLISECONDS;
   }
 ```
 
-5. Open `src/app/app.config.ts` and update `provideAppInitializer` to `await configService.initialize()` so Angular waits for Firebase initialization and Remote Config loading to finish before rendering:
-
-```typescript
-    provideAppInitializer(async () => {
-      const configService = inject(ConfigService);
-      await configService.initialize();
-    }),
-```
-
 **What this means:**
 - **Updating the Angular Signal (`this.#appConfig.set(...)`):** `#appConfig` is an Angular Signal initialized with empty default values (`countryTemplateId: ''`, `summarizeTemplateId: ''`). Calling `this.#appConfig.set(...)` overwrites those default values in the signal with the dynamic template IDs fetched from Remote Config, and any code reading `configService.appConfig()` automatically receives the updated values.
 - **Dev vs. production fetch interval (`minimumFetchIntervalMillis`):** This setting controls how long the browser caches fetched Remote Config values locally before `fetchAndActivate(rc)` makes another network request. In development (`isDevMode()` is `true`), `0` disables the local cache so template ID changes published in the Firebase Console appear on your next page reload. In production (`isDevMode()` is `false`), `ONE_HOUR_IN_MILLISECONDS` caches values in the browser for 1 hour to reduce network requests and avoid rate limits.
@@ -739,151 +518,49 @@ Duration: 2
 
 Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemplateGenerativeModel`) and exposes `generateResponse` and `generateInlineData` for calling server prompt templates.
 
-1. Open `src/app/core/firebase/ai.service.ts`, delete the `eslint-disable-next-line` comments, and replace the bodies of `generateResponse` and `generateInlineData`:
+1. Open `src/app/core/firebase/ai.service.ts` and implement `getTemplateModel()`, `generateResponse()`, and `generateInlineData()`:
 
 ```typescript
 // ...omitted...
 
-  async generateResponse(request: TemplateRequest): Promise<Content | undefined> {
+  private getTemplateModel(): TemplateGenerativeModel {
+    if (!this.#templateModel) {
+      this.#templateModel = getTemplateGenerativeModel(this.#firebaseService.aiBackend);
+    }
+    return this.#templateModel;
+  }
+
+  async generateResponse(request: TemplateRequest): Promise<Part | undefined> {
     const result = await this.getTemplateModel().generateContent(request);
     const response = result.response;
 
     const firstContent = (response.candidates || []).find((c) => c.content.parts.length > 0);
-    return firstContent?.content;
+    if (firstContent?.content) {
+      const firstPart = firstContent?.content.parts.find((part) => part.type === 'text' && !!part.text);
+      return firstPart;
+    }
+
+    return undefined;
   }
 
-  async generateInlineData(request: TemplateRequest): Promise<GenerativeContentBlob | undefined> {
+  async generateInlineData(request: TemplateRequest): Promise<string> {
     const result = await this.getTemplateModel().generateContent(request);
     const response = result.response;
 
     const parts = response.inlineDataParts();
     if (!parts) {
-      return undefined;
+      return '';
     }
 
     const imagePart = parts.find((part) => !!part);
-    return imagePart?.inlineData;
+    return imagePart ? `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}` : '';
   }
 ```
 
 **What this means:**
 - **Centralized template calls:** Both methods accept a `TemplateRequest` (`templateId` and `templateVariables`) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.
-- **`generateResponse` vs. `generateInlineData`:** `generateResponse` returns the first non-empty candidate `Content` for text or structured responses, while `generateInlineData` extracts the first `GenerativeContentBlob` from `inlineDataParts()` for generated images.
-
-<!-- ------------------------ -->
-
-## Part 2: Connect Component Generate Buttons to Services
-
-Duration: 5
-
-1. Open `src/app/features/summarizer/summarizer.component.ts` and add the `AiService`, `ConfigService`, and `inject` imports at the top of the file:
-
-```typescript
-import { AiService } from '@/core/firebase/ai.service';
-import { ConfigService } from '@/core/firebase/config.service';
-import { Component, inject, signal } from '@angular/core';
-```
-
-2. At the top of the `SummarizerComponent` class body (right above `summarizerModel`), inject `AiService` and `ConfigService`:
-
-```typescript
-export default class SummarizerComponent {
-  #aiService = inject(AiService);
-  #configService = inject(ConfigService);
-
-  // ...omitted...
-```
-
-3. Inside `summarizerForm`, replace the `submission` option so form submission reads `summarizeTemplateId` from `ConfigService` and calls `AiService.generateResponse`:
-
-```typescript
-  summarizerForm = form(
-    this.summarizerModel,
-    (schemaPath) => {
-      // ...omitted...
-    },
-    {
-      submission: {
-        action: async () => {
-          this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
-          try {
-            const templateId = this.#configService.appConfig().summarizeTemplateId;
-            const result = await this.#aiService.generateResponse({
-              templateId,
-              templateVariables: this.summarizerModel(),
-            });
-
-            const videoSummary =
-              result && result.type === 'text' ? (JSON.parse(result.text) as VideoSummary) : DEFAULT_VIDEO_SUMMARY;
-            this.videoSummary.set(videoSummary);
-            return undefined;
-          } catch (e) {
-            this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
-            return { kind: 'serverError', message: 'Failed to submit form' };
-          }
-        },
-      },
-    },
-  );
-```
-
-**What `submission.action` does:** When the Signal Form is submitted, `action` reads `summarizeTemplateId` from `#configService.appConfig()`, calls `#aiService.generateResponse(...)` with `this.summarizerModel()`, parses the JSON `VideoSummary` into `this.videoSummary`, and returns `{ kind: 'serverError', message: 'Failed to submit form' }` if the request fails.
-
-Now connect `CountryComponent` to `ConfigService` and `AiService`.
-
-4. Open `src/app/features/country/country.component.ts` and add the `AiService`, `ConfigService`, `computed`, and `inject` imports at the top of the file:
-
-```typescript
-import { AiService } from '@/core/firebase/ai.service';
-import { ConfigService } from '@/core/firebase/config.service';
-import { Component, computed, inject, signal } from '@angular/core';
-```
-
-5. Inside the `CountryComponent` class body, inject `AiService` and `ConfigService` right below `readonly countries = countryData.countries;`, and add the `countryTemplateId` computed signal below `imageUrl`:
-
-```typescript
-export default class CountryComponent {
-  readonly countries = countryData.countries;
-  #aiService = inject(AiService);
-  #configService = inject(ConfigService);
-
-  // ...omitted...
-  imageUrl = signal('');
-  countryTemplateId = computed(() => this.#configService.appConfig().countryTemplateId);
-```
-
-6. Inside `countryForm`, replace the `submission` option so form submission reads `this.countryTemplateId()` and calls `AiService.generateInlineData`:
-
-```typescript
-  countryForm = form(
-    this.countryModel,
-    (schemaPath) => {
-      // ...omitted...
-    },
-    {
-      submission: {
-        action: async () => {
-          try {
-            this.imageUrl.set('');
-            const result = await this.#aiService.generateInlineData({
-              templateId: this.countryTemplateId(),
-              templateVariables: this.countryModel(),
-            });
-
-            this.imageUrl.set(result);
-            return undefined;
-          } catch (e) {
-            console.log(e);
-            this.imageUrl.set('');
-            return { kind: 'serverError', message: 'Failed to submit form' };
-          }
-        },
-      },
-    },
-  );
-```
-
-**What this means:** `countryTemplateId` reacts automatically to changes in `ConfigService.appConfig()`. When the Signal Form is submitted, `submission.action` calls `#aiService.generateInlineData(...)` with `this.countryTemplateId()` and `this.countryModel()`, then updates `this.imageUrl` to render the generated image in the UI.
+- **`getTemplateModel()`:** Lazily creates and caches a `TemplateGenerativeModel` instance from `aiBackend` so all template calls reuse it.
+- **`generateResponse` vs. `generateInlineData`:** `generateResponse` finds the first non-empty candidate and returns its first text `Part` (`Part | undefined`) for text or structured JSON responses, while `generateInlineData` extracts the first image from `inlineDataParts()` and returns it as a Base64 `data:` URL `string` (or `''` if none).
 
 <!-- ------------------------ -->
 
@@ -1083,3 +760,187 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
 * **Get started with Firebase AI Logic Server Prompt Templates**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a>
 * **Enforce App Check for Firebase AI Logic**: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a>
 * **Manage Server Prompt Template versions with Remote Config**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a>
+
+<!-- ------------------------ -->
+
+## Appendix: Manual Fallback — Create Server Prompt Templates
+
+Duration: 0
+
+> aside positive
+> **Skip this appendix** if all three templates were created and verified via Cloud Shell in Part 1.
+
+If Cloud Shell is unavailable or slow on conference Wi-Fi, follow the manual steps below in **Firebase -> AI Logic -> Prompt templates**.
+
+For each template, copy the code blocks below into the corresponding sections in the Firebase Console UI:
+
+* Copy the **Configuration** (`yaml`) block into the **Configuration** section.
+* Copy the **Prompt text** block into the **Prompt text** section.
+* Copy the **Prompt input** (`json`) block into the **Prompt input** section.
+
+1. Click **Create Template -> Blank Template**.
+
+---
+
+### a) Country Animal Guide (`country-animal-guide-v0-0-1`)
+
+* **Template Name**: Country Animal Guide
+* **Template ID**: country-animal-guide-v0-0-1
+
+* **Configuration**:
+
+```yaml
+model: "gemini-nano-banana-2.1"
+config:
+  candidateCount: 1
+  thinkingConfig:
+    thinkingLevel: MEDIUM
+    includeThoughts: false
+tools:
+  - googleSearch
+responseModalities: ["IMAGE"]
+location: global
+input:
+  schema:
+    country: string, The country name.
+```
+
+The configuration specifies the model name (Nano Banana 2.1), thinking configuration, Google Search grounding tool, response modalities (image), and input payload.
+
+The Google Search tool is used to verify the country map outline, national flag, and native animals.
+The input payload is a JSON object with a `country` property.
+
+<img src="images/server-template-config.png" alt="YAML configuration of the template" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+* **Prompt text**:
+
+```text
+First, use Google Search to look up and verify: (1) the accurate geographic map outline and national flag of {{country}}, and (2) the most iconic native wild animals of {{country}}, their exact scientific names, natural habitat regions, and current IUCN Red List conservation status. Then, generate a hyper-realistic 3D animal guide infographic poster for {{country}}. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. The most iconic native wild animals of {{country}} are placed as highly detailed, photorealistic 3D sculpted miniature figures at their correct geographic habitats across the map — each animal must be anatomically accurate, instantly recognizable, and true to its natural environment. The terrain biomes change across the map to reflect each animal’s habitat. White paths connect the key regions across the terrain. Around the map, floating 3D decorative props are scattered: a pair of binoculars, a nature field journal, animal paw prints, a magnifying glass, and a postage stamp seal reading "Animal Guide to {{country}}" The national flag of {{country}} is shown as a small realistic folded flag in the upper right corner. Each animal has a bold black label on the map, and beside the map, each animal has a neat checklist showing: common name, scientific name, conservation status, and habitat region — in clean sans-serif typography. A large bold title at the top reads: “ANIMAL GUIDE TO {{country}}" in black uppercase typography with the word {{country}} in heavy bold. The overall aesthetic is premium editorial nature content — soft studio lighting, photorealistic 3D render, white/light gray background, clean layout.
+
+Apply this aspect ratio to the image: 1:1.
+Apply this resolution to the image: 512.
+```
+
+<img src="images/server-template-prompt.png" alt="Prompt Text" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+* **Prompt input**:
+
+```json
+{
+  "country": "Malaysia"
+}
+```
+
+<img src="images/server-template-input.png" alt="Input payload for the prompt" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+Click the **Save template** button to save all the changes.
+
+**Verify and Test:**
+
+1. Click **Create formatted test request** to verify the request.
+2. Click **Run Prompt test** to get the result.
+
+   <img src="images/server-template-response.png" alt="Server template test response" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+---
+
+### b) Country Food Guide (`country-food-guide-v0-0-1`)
+
+* **Template Name**: Country Food Guide
+* **Template ID**: country-food-guide-v0-0-1
+
+* **Configuration**:
+
+```yaml
+model: "gemini-nano-banana-2.1"
+config:
+  candidateCount: 1
+  thinkingConfig:
+    thinkingLevel: MEDIUM
+    includeThoughts: false
+tools:
+  - googleSearch
+responseModalities: ["IMAGE"]
+location: global
+input:
+  schema:
+    country: string, The country name.
+```
+
+* **Prompt text**:
+
+```text
+First, use Google Search to look up and verify: (1) the top 9 most iconic traditional dishes of {{country}}, their exact names, and their authentic visual presentation, and (2) the national flag, iconic landmarks, and traditional cultural symbols of {{country}}. Then generate a vintage editorial food poster, "Top 9 Dishes of {{country}}", aged parchment beige background, 3x3 grid layout of hyper-realistic photographed dishes each on a rustic ceramic plate, bold black and dark red serif typography for title, large country name in distressed slab-serif font, national flag top-left corner, iconic country landmarks illustrated in vintage engraving style as decorative header and footer borders, small cultural icon illustrations in corners (traditional figures, instruments, architecture), diamond ornamental dividers between sections, bold dish name caption beneath each photo, warm golden lighting on food, ultra-detailed, editorial infographic style.
+
+Apply this aspect ratio to the image: 2:3.
+Apply this resolution to the image: 512.
+```
+
+* **Prompt input**:
+
+```json
+{
+  "country": "Malaysia"
+}
+```
+
+Click the **Save template** button to save all the changes.
+
+**Verify and Test:**
+
+1. Click **Create formatted test request** to verify the request.
+2. Click **Run Prompt test** to get the result.
+
+---
+
+### c) Summarize YouTube URL (`summarize-youtube-url-v0-0-1`)
+
+* **Template Name**: Summarize YouTube URL
+* **Template ID**: summarize-youtube-url-v0-0-1
+
+* **Configuration**:
+
+```yaml
+model: "gemini-3.8-flash"
+config:
+  thinkingConfig:
+    thinkingLevel: HIGH
+    includeThoughts: false
+location: global
+input:
+  schema:
+     url: string
+     mime_type: string
+output:
+  format: json
+  schema:
+    summary: string, summary of the URL
+    topic?: string, topic of the URL
+    tags(array, list of tags relevant to the video): string
+```
+
+* **Prompt text** (contains system instruction and user prompt):
+
+```text
+{{role "system"}}
+You are an expert at summarizing videos, finding the topic, and generating tags relevant to their content. The user provides the URL and MIME type below. 
+
+{{role "user"}}
+{{media url="url" mimetype="mime_type"}}
+```
+
+* **Prompt input**:
+
+```json
+{
+  "mime_type": "video/mp4",
+  "url": "https://www.youtube.com/watch?v=BHGTA6ZEls4"
+}
+```
+
+Click the **Save template** button to save all the changes.
+
+**Verify and Test:**
+
+1. Click **Create formatted test request** to verify the request.
+2. Click **Run Prompt test** to get the result.

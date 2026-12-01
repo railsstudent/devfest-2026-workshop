@@ -256,14 +256,13 @@ To find it in the Firebase Console, go to ⚙️ **Firebase** -> **Settings** ->
 cp firebase/.env.example firebase/.env
 ```
 
-In the Firebase Console, go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Your apps**, copy the **App nickname**, and assign it to `APP_FIREBASE_WEB_APP_NAME` in `firebase/.env`:
+Open `firebase/.env` and clear the placeholder value so `APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""` is empty for your first run:
 
 ```env
-APP_FIREBASE_WEB_APP_NAME="<App nickname>"
 APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""
 ```
 
-Leave `APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""` empty for your first run.
+The setup script automatically detects the single Web App in your Firebase project (make sure your project has exactly one Web App).
 
 4. Run the setup script to generate your Firebase config object and fetch your Remote Config defaults:
 
@@ -281,7 +280,7 @@ Here is exactly what `npm run config:setup` runs on your machine:
 
 ```text
 Success: Loaded .env file
-Querying Firebase CLI for web app: "<Firebase Web App Display Name>"...
+Querying Firebase CLI for Web App...
 Found Web App "<Firebase Web App Display Name>" with appId: 1:...:web:... Fetching SDK configuration...
 Successfully generated .../public/firebase.config.json
 ```
@@ -420,7 +419,6 @@ Duration: 2
 1. Paste that exact registered UUID into `APP_FIREBASE_APPCHECK_DEBUG_TOKEN` in `firebase/.env`:
 
 ```env
-APP_FIREBASE_WEB_APP_NAME="<App nickname>"
 APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"
 ```
 

@@ -273,7 +273,7 @@
   <header class="topbar">
     <h1 class="topbar-title">Build an Angular Web App with Firebase AI Logic Server Prompt Templates</h1>
     <div class="topbar-meta">
-      <span>Total: ~54 min</span>
+      <span>Total: ~49 min</span>
       <a href="https://github.com/railsstudent/devfest-2026-workshop" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
   </header>
@@ -313,67 +313,62 @@
 
         <button class="step-nav-item" data-step="6" type="button">
           <span class="step-num">7</span>
-          <span class="step-label">Part 1: Manual Fallback — Create Server Prompt Templates</span>
+          <span class="step-label">Part 1: Configure Firebase Remote Config</span>
         </button>
 
         <button class="step-nav-item" data-step="7" type="button">
           <span class="step-num">8</span>
-          <span class="step-label">Part 1: Configure Firebase Remote Config</span>
+          <span class="step-label">Part 2: Clone Starter Repo, Link .firebaserc, and Run Setup Scripts</span>
         </button>
 
         <button class="step-nav-item" data-step="8" type="button">
           <span class="step-num">9</span>
-          <span class="step-label">Part 2: Clone Starter Repo, Link .firebaserc, and Run Setup Scripts</span>
+          <span class="step-label">Part 2: Initialize Firebase in ConfigService</span>
         </button>
 
         <button class="step-nav-item" data-step="9" type="button">
           <span class="step-num">10</span>
-          <span class="step-label">Part 2: Initialize Firebase in ConfigService</span>
+          <span class="step-label">Part 2: Configure App Check Debug Mode and Register Your Debug Token in ConfigService</span>
         </button>
 
         <button class="step-nav-item" data-step="10" type="button">
           <span class="step-num">11</span>
-          <span class="step-label">Part 2: Configure App Check Debug Mode and Register Your Debug Token in ConfigService</span>
+          <span class="step-label">Part 2: Update firebase/.env and Regenerate public/firebase.config.json</span>
         </button>
 
         <button class="step-nav-item" data-step="11" type="button">
           <span class="step-num">12</span>
-          <span class="step-label">Part 2: Update firebase/.env and Regenerate public/firebase.config.json</span>
+          <span class="step-label">Part 2: Create the Firebase AI Backend in ConfigService</span>
         </button>
 
         <button class="step-nav-item" data-step="12" type="button">
           <span class="step-num">13</span>
-          <span class="step-label">Part 2: Create the Firebase AI Backend in ConfigService</span>
+          <span class="step-label">Part 2: Fetch Server Template IDs into AppRemoteConfig in ConfigService</span>
         </button>
 
         <button class="step-nav-item" data-step="13" type="button">
           <span class="step-num">14</span>
-          <span class="step-label">Part 2: Fetch Server Template IDs into AppRemoteConfig in ConfigService</span>
+          <span class="step-label">Part 2: Implement AiService for Server Prompt Templates</span>
         </button>
 
         <button class="step-nav-item" data-step="14" type="button">
           <span class="step-num">15</span>
-          <span class="step-label">Part 2: Implement AiService for Server Prompt Templates</span>
+          <span class="step-label">Part 2: Test the App on http://localhost:5005</span>
         </button>
 
         <button class="step-nav-item" data-step="15" type="button">
           <span class="step-num">16</span>
-          <span class="step-label">Part 2: Connect Component Generate Buttons to Services</span>
+          <span class="step-label">Part 2: Update countryTemplateId to Animal Guide and Refresh</span>
         </button>
 
         <button class="step-nav-item" data-step="16" type="button">
           <span class="step-num">17</span>
-          <span class="step-label">Part 2: Test the App on http://localhost:5005</span>
+          <span class="step-label">Bonus: Add Real-Time Remote Config Listener &amp; Revert Without Refresh</span>
         </button>
 
         <button class="step-nav-item" data-step="17" type="button">
           <span class="step-num">18</span>
-          <span class="step-label">Part 2: Update countryTemplateId to Animal Guide and Refresh</span>
-        </button>
-
-        <button class="step-nav-item" data-step="18" type="button">
-          <span class="step-num">19</span>
-          <span class="step-label">Bonus: Add Real-Time Remote Config Listener &amp; Revert Without Refresh</span>
+          <span class="step-label">Appendix: Manual Fallback — Create Server Prompt Templates</span>
         </button>
     </nav>
 
@@ -544,17 +539,608 @@ node create-templates.mjs
   &quot;url&quot;: &quot;https://www.youtube.com/watch?v=BHGTA6ZEls4&quot;
 }
 </code></pre>
+<aside class="callout callout-positive"><p><strong>Cloud Shell unavailable?</strong> See <strong>Appendix: Manual Fallback — Create Server Prompt Templates</strong> at the end of this codelab to create the templates manually in the Firebase Console.</p>
+</aside>
 
         </div>
       </section>
 
       <section class="step-panel" data-step="6">
         <div class="step-header">
-          <h2>7. Part 1: Manual Fallback — Create Server Prompt Templates</h2>
+          <h2>7. Part 1: Configure Firebase Remote Config</h2>
+          <span class="step-duration">Estimated duration: 2 min</span>
+        </div>
+        <div class="step-body">
+          <p>In the Firebase Console sidebar, navigate to <strong>Firebase -&gt; DevOps &amp; Engagement -&gt; Feature Flagging -&gt; Remote Config</strong>. Instead of adding parameters manually one by one, you can upload a JSON template file that defines both Server Prompt Template ID parameters (<code>countryTemplateId</code> and <code>summarizeTemplateId</code>), their <code>STRING</code> data types, descriptions, and default values in a single step.</p>
+<img src="images/remote-config-upload.png" alt="Upload from template" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol>
+<li><p>Download the template file: <a href="assets/remoteconfig.template.json" download="remoteconfig.template.json">Download remoteconfig.template.json</a></p>
+<p>Its contents (shown below for reference) define both parameters:</p>
+</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;parameters&quot;: {
+    &quot;countryTemplateId&quot;: {
+      &quot;defaultValue&quot;: {
+        &quot;value&quot;: &quot;country-food-guide-v0-0-1&quot;
+      },
+      &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
+      &quot;valueType&quot;: &quot;STRING&quot;
+    },
+    &quot;summarizeTemplateId&quot;: {
+      &quot;defaultValue&quot;: {
+        &quot;value&quot;: &quot;summarize-youtube-url-v0-0-1&quot;
+      },
+      &quot;description&quot;: &quot;Summarize Template Id&quot;,
+      &quot;valueType&quot;: &quot;STRING&quot;
+    }
+  }
+}
+</code></pre>
+<ol start="2">
+<li>On the Remote Config welcome screen, click <strong>upload template</strong> (below <strong>Create configuration</strong>) and select <code>remoteconfig.template.json</code>. <em>(If your project already has a Remote Config configuration, click the <code>⋮</code> menu -&gt; <strong>Publish from a file</strong> instead.)</em></li>
+<li>Review the imported parameters and click <strong>Publish changes</strong> to make them available to your application.</li>
+</ol>
+<h3>Expected Output</h3>
+<p>After publishing, the Remote Config <strong>Parameters</strong> list displays both parameters with their default Server Prompt Template IDs:</p>
+<ul>
+<li><strong><code>countryTemplateId</code></strong> (<code>String</code>): <code>country-food-guide-v-0-0-1</code> — <em>Country Prompt Template Id</em></li>
+<li><strong><code>summarizeTemplateId</code></strong> (<code>String</code>): <code>summarize-youtube-url-v-0-0-1</code> — <em>Summarize Template Id</em></li>
+</ul>
+<img src="images/remote-config-overview.png" alt="New remote config parameters" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><p>Your Angular application will fetch these values at runtime so you can switch prompt template versions in Firebase without redeploying the frontend.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="7">
+        <div class="step-header">
+          <h2>8. Part 2: Clone Starter Repo, Link <code>.firebaserc</code>, and Run Setup Scripts</h2>
+          <span class="step-duration">Estimated duration: 5 min</span>
+        </div>
+        <div class="step-body">
+          <p>In Part 2, the Angular UI is already built for you. Your focus is connecting the Angular services to Firebase—<strong>App Check (Debug Mode)</strong>, <strong>Remote Config</strong>, and <strong>Firebase AI Logic Server Prompt Templates</strong>—and wiring the component generate buttons.</p>
+<ol>
+<li>Clone the Angular starter repository and install dependencies:</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/railsstudent/devfest-2026-angular-ai-logic-starter.git
+cd devfest-2026-angular-ai-logic-starter
+npm install
+</code></pre>
+<aside class="callout callout-positive"><p><strong>No global Angular CLI needed:</strong> <code>@angular/cli</code> and <code>firebase-tools</code> are included in <code>devDependencies</code>, so <code>npm run firebase:emulators:start</code> and <code>npx firebase</code> work out of the box with <strong>Node.js 24+</strong>.</p>
+<p><strong>Starter vs. Solution:</strong> The <code>main</code> branch contains the starter app with <code>// TODO</code> markers. If you get stuck, you can inspect the <code>solution</code> branch for the complete implementation.</p>
+</aside>
+<ol start="2">
+<li>Log in to the Firebase CLI and set your Firebase <strong>Project ID</strong> as the <code>default</code> project in <code>.firebaserc</code>:</li>
+</ol>
+<pre><code class="language-bash">npx firebase login
+</code></pre>
+<p>To find it in the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Project ID</strong>. Open <code>.firebaserc</code> and replace <code>&lt;your-firebase-project-id&gt;</code> with your Project ID:</p>
+<pre><code class="language-json">{
+  &quot;projects&quot;: {
+    &quot;default&quot;: &quot;&lt;your-firebase-project-id&gt;&quot;
+  }
+}
+</code></pre>
+<ol start="3">
+<li>Copy <code>firebase/.env.example</code> to <code>firebase/.env</code>:</li>
+</ol>
+<pre><code class="language-bash">cp firebase/.env.example firebase/.env
+</code></pre>
+<p>In the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, copy the <strong>App nickname</strong>, and assign it to <code>APP_FIREBASE_WEB_APP_NAME</code> in <code>firebase/.env</code>:</p>
+<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
+APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
+</code></pre>
+<p>Leave <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;</code> empty for your first run.</p>
+<ol start="4">
+<li>Run the setup scripts to generate your Firebase config object and fetch your Remote Config defaults:</li>
+</ol>
+<pre><code class="language-bash">npm run config:generate
+npm run config:fetch
+</code></pre>
+<p>Here is exactly what each script does on your machine:</p>
+<ul>
+<li><strong><code>npm run config:generate</code></strong> (<code>firebase/scripts/generate-firebase-config.mjs</code>):<ul>
+<li><strong>Reads:</strong> <code>firebase/.env</code> and <code>.firebaserc</code> (<code>default</code> project).</li>
+<li><strong>Runs:</strong> <code>npx firebase apps:list WEB --json --project default</code> and <code>npx firebase apps:sdkconfig WEB &lt;appId&gt; --json --project default</code> via the Firebase CLI.</li>
+<li><strong>Writes:</strong> <code>public/firebase.config.json</code>.</li>
+<li><strong>Expected Output:</strong></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-text">Success: Loaded .env file
+Querying Firebase CLI for web app: &quot;&lt;Firebase Web App Display Name&gt;&quot;...
+Found Web App &quot;&lt;Firebase Web App Display Name&gt;&quot; with appId: 1:...:web:... Fetching SDK configuration...
+Successfully generated .../public/firebase.config.json
+</code></pre>
+<pre><code class="language-json">{
+  &quot;app&quot;: {
+    &quot;apiKey&quot;: &quot;&lt;your-api-key&gt;&quot;,
+    &quot;authDomain&quot;: &quot;&lt;your-project-id&gt;.firebaseapp.com&quot;,
+    &quot;projectId&quot;: &quot;&lt;your-project-id&gt;&quot;,
+    &quot;storageBucket&quot;: &quot;&lt;your-project-id&gt;.firebasestorage.app&quot;,
+    &quot;messagingSenderId&quot;: &quot;&lt;your-sender-id&gt;&quot;,
+    &quot;appId&quot;: &quot;&lt;your-app-id&gt;&quot;
+  },
+  &quot;appCheckDebugToken&quot;: &quot;&quot;
+}
+</code></pre>
+<ul>
+<li><strong><code>npm run config:fetch</code></strong> (<code>firebase/scripts/get-firebase-remote-config.mjs</code>):<ul>
+<li><strong>Reads:</strong> <code>.firebaserc</code> (<code>default</code> project).</li>
+<li><strong>Runs:</strong> <code>npx firebase remoteconfig:get --json --project default</code> via the Firebase CLI.</li>
+<li><strong>Writes:</strong> <code>public/remote-config-defaults.json</code>.</li>
+<li><strong>Expected Output:</strong></li>
+</ul>
+</li>
+</ul>
+<pre><code class="language-text">Successfully wrote .../public/remote-config-defaults.json
+</code></pre>
+<pre><code class="language-json">{
+  &quot;countryTemplateId&quot;: &quot;country-food-guide-v0-0-1&quot;,
+  &quot;summarizeTemplateId&quot;: &quot;summarize-youtube-url-v0-0-1&quot;
+}
+</code></pre>
+<p><em>Tip: Calling these Firebase CLI scripts is free, though subject to standard API rate limits—run them manually when needed rather than inside a loop or file watcher.</em></p>
+<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If the Firebase CLI scripts time out on venue Wi-Fi, you can create both files manually from the Firebase Console:</p>
+<ul>
+<li><strong><code>public/firebase.config.json</code></strong>: Go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, select <strong>Config</strong> under <strong>SDK setup and configuration</strong>, copy your <code>firebaseConfig</code> values into <code>&quot;app&quot;</code> (using valid JSON double-quoted keys as shown above), and add <code>&quot;appCheckDebugToken&quot;: &quot;&quot;</code>.</li>
+<li><strong><code>public/remote-config-defaults.json</code></strong>: Go to <strong>Firebase</strong> -&gt; <strong>DevOps &amp; Engagement</strong> -&gt; <strong>Feature Flagging</strong> -&gt; <strong>Remote Config</strong>, click the top-right <code>⋮</code> menu -&gt; <strong>Download default values</strong>, select <strong><code>.json</code></strong>, click <strong>Download file</strong>, and save/rename the downloaded <code>remote_config_defaults.json</code> file to <code>public/remote-config-defaults.json</code> (note the hyphens).</li>
+</ul>
+</aside>
+<p><strong>What this means:</strong> Even though Firebase Web SDK keys are public identifiers by design, committing an <code>apiKey</code> (<code>AIzaSy...</code>) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping <code>public/firebase.config.json</code> in <code>.gitignore</code> and generating it locally via script avoids noisy scanner alerts, while <code>npm run config:fetch</code> syncs <code>public/remote-config-defaults.json</code> with your project&#39;s Remote Config default values.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="8">
+        <div class="step-header">
+          <h2>9. Part 2: Initialize Firebase in <code>ConfigService</code></h2>
+          <span class="step-duration">Estimated duration: 2 min</span>
+        </div>
+        <div class="step-body">
+          <p>Because your Firebase project enforces <strong>App Check</strong>, initializing Firebase locally happens in three short steps across the next tabs:</p>
+<ol>
+<li><p>Initialize <code>FirebaseApp</code> in <code>ConfigService</code> and hook it into <code>app.config.ts</code>.</p>
+</li>
+<li><p>Enable <code>AppCheck</code> with <code>ReCaptchaEnterpriseProvider</code> in debug mode and register your debug token in the Firebase Console.</p>
+</li>
+<li><p>Save the debug token in <code>firebase/.env</code> and regenerate <code>public/firebase.config.json</code> (see <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev">Use App Check with the debug provider</a>).</p>
+</li>
+<li><p>Open <code>src/app/core/firebase/config.service.ts</code>:</p>
+<ul>
+<li>Open <code>public/firebase.config.json</code> to inspect its contents, then at the top of <code>config.service.ts</code>, import <code>firebaseConfig</code> from <code>&#39;@/public/firebase.config.json&#39;</code> (enabled via <code>&quot;resolveJsonModule&quot;: true</code> in <code>tsconfig.json</code>):</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-typescript">import firebaseConfig from &#39;@/public/firebase.config.json&#39;;
+</code></pre>
+<ul>
+<li>Inside <code>ConfigService</code>, replace the body of <code>initialize()</code>:</li>
+</ul>
+<pre><code class="language-typescript">  async initialize(): Promise&lt;void&gt; {
+    // Prevent double initialization
+    if (this.#firebaseApp) {
+      return;
+    }
+    this.#firebaseApp = initializeApp(firebaseConfig.app);
+  }
+</code></pre>
+<ol start="2">
+<li>Open <code>src/app/app.config.ts</code> and add <code>provideAppInitializer</code> inside <code>appConfig.providers</code> after <code>provideRouter(...)</code> so Angular waits for <code>ConfigService.initialize()</code> at application startup:</li>
+</ol>
+<pre><code class="language-typescript">    provideAppInitializer(async () =&gt; {
+      const configService = inject(ConfigService);
+      await configService.initialize();
+    }),
+</code></pre>
+<p><strong>What this means:</strong> Initializes your <code>FirebaseApp</code> singleton once at Angular application startup using the locally generated <code>public/firebase.config.json</code>.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="9">
+        <div class="step-header">
+          <h2>10. Part 2: Configure App Check Debug Mode and Register Your Debug Token in <code>ConfigService</code></h2>
+          <span class="step-duration">Estimated duration: 4 min</span>
+        </div>
+        <div class="step-body">
+          <ol>
+<li>Open <code>src/app/core/firebase/config.service.ts</code> and inside <code>initialize()</code> (right below <code>this.#firebaseApp = initializeApp(firebaseConfig.app);</code>), configure <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> and initialize App Check:</li>
+</ol>
+<pre><code class="language-typescript">    // configure app check debug token
+    (globalThis as Record&lt;string, unknown&gt;)[&#39;FIREBASE_APPCHECK_DEBUG_TOKEN&#39;] =
+      firebaseConfig.appCheckDebugToken || true;
+
+    initializeAppCheck(this.#firebaseApp, {
+      provider: new ReCaptchaEnterpriseProvider(&#39;dummyKey&#39;),
+      isTokenAutoRefreshEnabled: true,
+    });
+</code></pre>
+<aside class="callout callout-positive"><p><strong>Why does <code>&#39;dummyKey&#39;</code> in <code>ReCaptchaEnterpriseProvider</code> work here?</strong> <code>initializeAppCheck()</code> requires a provider instance such as <code>ReCaptchaEnterpriseProvider</code>. However, when <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> is set, the Firebase App Check SDK intercepts token requests and exchanges your local debug token instead of calling reCAPTCHA Enterprise. In a production deployment, you replace <code>&#39;dummyKey&#39;</code> with a real reCAPTCHA Enterprise site key created in Google Cloud (see <a href="https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider">Get started using App Check with reCAPTCHA Enterprise on web apps</a> if you are interested in configuring this provider).</p>
+</aside>
+<ol start="2">
+<li>If the Firebase App Hosting emulator is not already running, start it:</li>
+</ol>
+<pre><code class="language-bash">npm run firebase:emulators:start
+</code></pre>
+<ol start="3">
+<li>Navigate to <code>http://localhost:5005</code> in your browser and open <strong>Chrome DevTools -&gt; Console</strong>. Find the App Check debug log:</li>
+</ol>
+<pre><code class="language-text">Firebase App Check debug token: &lt;app check debug token&gt;
+</code></pre>
+<p>Copy <code>&lt;app check debug token&gt;</code> and paste it to a temporary location first.</p>
+<ol start="4">
+<li>In the <strong>Firebase Console</strong>, go to <strong>Firebase -&gt; App Check -&gt; Apps -&gt; Your apps</strong>, click the <strong><code>⋮</code> (three dots)</strong> menu on the right side of your web app row <em>(this menu is easy to miss)</em>, and select <strong>Manage debug tokens</strong> -&gt; <strong>Add debug token</strong>.</li>
+</ol>
+<img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol start="5">
+<li>Input a recognizable name (for example, <code>Local Dev</code>), paste <code>&lt;app check debug token&gt;</code> into <strong>Value</strong>, and click <strong>Save</strong>.</li>
+</ol>
+<p><strong>What this means:</strong> Authorizes your local debug token in Firebase App Check so Firebase AI Logic accepts requests from your local machine while keeping App Check enforcement active.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="10">
+        <div class="step-header">
+          <h2>11. Part 2: Update <code>firebase/.env</code> and Regenerate <code>public/firebase.config.json</code></h2>
+          <span class="step-duration">Estimated duration: 2 min</span>
+        </div>
+        <div class="step-body">
+          <ol>
+<li>Paste that exact registered UUID into <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN</code> in <code>firebase/.env</code>:</li>
+</ol>
+<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
+APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;
+</code></pre>
+<ol start="2">
+<li>In a separate terminal, regenerate <code>public/firebase.config.json</code> so <code>&quot;appCheckDebugToken&quot;</code> contains your registered UUID (the running emulator hot-reloads the change automatically; refresh <code>http://localhost:5005</code> if needed):</li>
+</ol>
+<pre><code class="language-bash">npm run config:generate
+</code></pre>
+<aside class="callout callout-positive"><p><strong>What is <code>&quot;appCheckDebugToken&quot;</code> and why pin the UUID in <code>.env</code>?</strong></p>
+<ul>
+<li><strong>Why not leave it as <code>true</code>?</strong> When <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> is <code>true</code>, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to <code>&quot;appCheckDebugToken&quot;</code> lets <strong>all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token</strong>.</li>
+<li><strong>Why keep it out of Git?</strong> Unlike your Firebase Web <code>apiKey</code>, an <code>appCheckDebugToken</code> grants verified access to your protected backend resources (including Firebase AI Logic quota) and <strong>must remain private</strong>. Keeping <code>firebase/.env</code> and <code>public/firebase.config.json</code> in <code>.gitignore</code> ensures you never commit your debug token to GitHub.</li>
+</ul>
+</aside>
+<p><strong>What this means:</strong> Firebase AI Logic blocks unverified requests when App Check is enforced; initializing <code>FirebaseApp</code> + <code>AppCheck</code> on startup and pinning your registered debug token in <code>firebase/.env</code> authorizes your local environment across browsers without exposing secrets in Git.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="11">
+        <div class="step-header">
+          <h2>12. Part 2: Create the Firebase AI Backend in <code>ConfigService</code></h2>
+          <span class="step-duration">Estimated duration: 2 min</span>
+        </div>
+        <div class="step-body">
+          <p>Now that <code>FirebaseApp</code> and <code>AppCheck</code> are initialized, create the Firebase AI Logic backend instance in <code>ConfigService</code> so the rest of your app can access it via <code>aiBackend</code>.</p>
+<ol>
+<li>Open <code>src/app/core/firebase/config.service.ts</code> and inside <code>initialize()</code> (right below <code>initializeAppCheck(...)</code>), initialize <code>this.#ai</code>:</li>
+</ol>
+<pre><code class="language-typescript">    this.#ai = getAI(this.#firebaseApp, {
+      backend: new AgentPlatformBackend(&#39;global&#39;),
+      useLimitedUseAppCheckTokens: true,
+    });
+</code></pre>
+<aside class="callout callout-positive"><p><strong>Why <code>AgentPlatformBackend</code> and <code>useLimitedUseAppCheckTokens</code>?</strong></p>
+<ul>
+<li><strong><code>new AgentPlatformBackend(&#39;global&#39;)</code></strong>: Connects Firebase AI Logic to the Agent Platform Gemini API backend.</li>
+<li><strong><code>useLimitedUseAppCheckTokens: true</code></strong>: Requests single-use App Check tokens for AI Logic calls, adding replay protection for sensitive generative AI endpoints.</li>
+</ul>
+</aside>
+<p><strong>What this means:</strong> Initializes your <code>AI</code> backend singleton on <code>ConfigService</code> with App Check protection enabled, ready for services to call <code>configService.aiBackend</code>.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="12">
+        <div class="step-header">
+          <h2>13. Part 2: Fetch Server Template IDs into <code>AppRemoteConfig</code> in <code>ConfigService</code></h2>
+          <span class="step-duration">Estimated duration: 4 min</span>
+        </div>
+        <div class="step-body">
+          <p>Next, update <code>ConfigService</code> to fetch your Remote Config parameters and store them in the <code>#appConfig</code> signal (<code>AppRemoteConfig</code>), which is exposed as the read-only <code>appConfig</code> signal.</p>
+<ol>
+<li>Open <code>public/remote-config-defaults.json</code> to inspect its fallback template IDs, then open <code>src/app/core/firebase/config.service.ts</code> and import <code>remoteConfigDefault</code> at the top of the file:</li>
+</ol>
+<pre><code class="language-typescript">import remoteConfigDefault from &#39;@/public/remote-config-defaults.json&#39;;
+</code></pre>
+<ol start="2">
+<li>At the end of <code>initialize()</code>, call <code>await this.loadRemoteConfig();</code>:</li>
+</ol>
+<pre><code class="language-typescript">  async initialize(): Promise&lt;void&gt; {
+    // ...omitted...
+
+    await this.loadRemoteConfig();
+  }
+</code></pre>
+<ol start="3">
+<li>Add the <code>private async loadRemoteConfig()</code> method to <code>ConfigService</code>:</li>
+</ol>
+<pre><code class="language-typescript">  private async loadRemoteConfig(): Promise&lt;void&gt; {
+    try {
+      const rc = getRemoteConfig(this.app);
+      rc.defaultConfig = remoteConfigDefault;
+      rc.settings.minimumFetchIntervalMillis = isDevMode() ? 0 : ONE_HOUR_IN_MILLISECONDS;
+      await fetchAndActivate(rc);
+      this.#appConfig.set({
+        summarizeTemplateId: getString(rc, &#39;summarizeTemplateId&#39;),
+        countryTemplateId: getString(rc, &#39;countryTemplateId&#39;),
+      });
+    } catch (e) {
+      console.warn(&#39;Remote Config fetch timed out or failed. Using defaults:&#39;, e);
+    }
+  }
+</code></pre>
+<p><strong>What this means:</strong></p>
+<ul>
+<li><strong>Updating the Angular Signal (<code>this.#appConfig.set(...)</code>):</strong> <code>#appConfig</code> is an Angular Signal initialized with empty default values (<code>countryTemplateId: &#39;&#39;</code>, <code>summarizeTemplateId: &#39;&#39;</code>). Calling <code>this.#appConfig.set(...)</code> overwrites those default values in the signal with the dynamic template IDs fetched from Remote Config, and any code reading <code>configService.appConfig()</code> automatically receives the updated values.</li>
+<li><strong>Dev vs. production fetch interval (<code>minimumFetchIntervalMillis</code>):</strong> This setting controls how long the browser caches fetched Remote Config values locally before <code>fetchAndActivate(rc)</code> makes another network request. In development (<code>isDevMode()</code> is <code>true</code>), <code>0</code> disables the local cache so template ID changes published in the Firebase Console appear on your next page reload. In production (<code>isDevMode()</code> is <code>false</code>), <code>ONE_HOUR_IN_MILLISECONDS</code> caches values in the browser for 1 hour to reduce network requests and avoid rate limits.</li>
+<li><strong>Decoupled template versions:</strong> Your Angular app asks Firebase Remote Config which server prompt template ID to run instead of hardcoding template names in client code.</li>
+</ul>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="13">
+        <div class="step-header">
+          <h2>14. Part 2: Implement <code>AiService</code> for Server Prompt Templates</h2>
+          <span class="step-duration">Estimated duration: 2 min</span>
+        </div>
+        <div class="step-body">
+          <p>Now implement <code>AiService</code>, which uses <code>aiBackend</code> from <code>ConfigService</code> (<code>getTemplateGenerativeModel</code>) and exposes <code>generateResponse</code> and <code>generateInlineData</code> for calling server prompt templates.</p>
+<ol>
+<li>Open <code>src/app/core/firebase/ai.service.ts</code> and implement <code>getTemplateModel()</code>, <code>generateResponse()</code>, and <code>generateInlineData()</code>:</li>
+</ol>
+<pre><code class="language-typescript">// ...omitted...
+
+  private getTemplateModel(): TemplateGenerativeModel {
+    if (!this.#templateModel) {
+      this.#templateModel = getTemplateGenerativeModel(this.#firebaseService.aiBackend);
+    }
+    return this.#templateModel;
+  }
+
+  async generateResponse(request: TemplateRequest): Promise&lt;Part | undefined&gt; {
+    const result = await this.getTemplateModel().generateContent(request);
+    const response = result.response;
+
+    const firstContent = (response.candidates || []).find((c) =&gt; c.content.parts.length &gt; 0);
+    if (firstContent?.content) {
+      const firstPart = firstContent?.content.parts.find((part) =&gt; part.type === &#39;text&#39; &amp;&amp; !!part.text);
+      return firstPart;
+    }
+
+    return undefined;
+  }
+
+  async generateInlineData(request: TemplateRequest): Promise&lt;string&gt; {
+    const result = await this.getTemplateModel().generateContent(request);
+    const response = result.response;
+
+    const parts = response.inlineDataParts();
+    if (!parts) {
+      return &#39;&#39;;
+    }
+
+    const imagePart = parts.find((part) =&gt; !!part);
+    return imagePart ? `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}` : &#39;&#39;;
+  }
+</code></pre>
+<p><strong>What this means:</strong></p>
+<ul>
+<li><strong>Centralized template calls:</strong> Both methods accept a <code>TemplateRequest</code> (<code>templateId</code> and <code>templateVariables</code>) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.</li>
+<li><strong><code>getTemplateModel()</code>:</strong> Lazily creates and caches a <code>TemplateGenerativeModel</code> instance from <code>aiBackend</code> so all template calls reuse it.</li>
+<li><strong><code>generateResponse</code> vs. <code>generateInlineData</code>:</strong> <code>generateResponse</code> finds the first non-empty candidate and returns its first text <code>Part</code> (<code>Part | undefined</code>) for text or structured JSON responses, while <code>generateInlineData</code> extracts the first image from <code>inlineDataParts()</code> and returns it as a Base64 <code>data:</code> URL <code>string</code> (or <code>&#39;&#39;</code> if none).</li>
+</ul>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="14">
+        <div class="step-header">
+          <h2>15. Part 2: Test the App on <code>http://localhost:5005</code></h2>
+          <span class="step-duration">Estimated duration: 3 min</span>
+        </div>
+        <div class="step-body">
+          <p>Verify that the entire local stack works end-to-end before testing Remote Config template switching.</p>
+<ol>
+<li><p>Open <code>http://localhost:5005</code> in your browser.</p>
+</li>
+<li><p><strong>Test Country Guide</strong>: Enter a country (for example, <code>Japan</code>) and click <strong>Generate</strong>. Verify that the app displays the dish description, the generated food image (<code>country-food-guide-v0-0-1</code>), and the Google Search grounding sources.</p>
+</li>
+<li><p><strong>Test YouTube Summarizer</strong>: Paste a public YouTube URL (for example, <code>https://www.youtube.com/watch?v=cGuyrANVi4A</code>) and click <strong>Generate Summary</strong>. Verify that <code>summarize-youtube-url-v0-0-1</code> returns a concise summary.</p>
+</li>
+</ol>
+<p><strong>What this means:</strong> Confirms the full pipeline—App Check debug token -&gt; Remote Config template IDs -&gt; AI Logic Server Prompt Templates -&gt; grounded multimodal UI output—works together locally.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="15">
+        <div class="step-header">
+          <h2>16. Part 2: Update <code>countryTemplateId</code> to Animal Guide and Refresh</h2>
+          <span class="step-duration">Estimated duration: 3 min</span>
+        </div>
+        <div class="step-body">
+          <p>Now update <code>countryTemplateId</code> in Remote Config from <code>country-food-guide-v0-0-1</code> to <code>country-animal-guide-v0-0-1</code> using the CLI scripts, then refresh the browser to see the AI output change with <strong>zero Angular code changes and zero redeployment</strong>.</p>
+<ol>
+<li>Pull the live Remote Config template from Firebase into <code>firebase/remote-config-template.json</code>:</li>
+</ol>
+<pre><code class="language-bash">npm run config:pull
+</code></pre>
+<ul>
+<li><strong><code>npm run config:pull</code></strong> (<code>firebase/scripts/deploy-remote-config.mjs pull</code>) calls <code>npx firebase remoteconfig:get --json --project default</code> and writes <code>firebase/remote-config-template.json</code>.</li>
+<li><strong>Expected Output:</strong></li>
+</ul>
+<pre><code class="language-text">📥 Pulling active Remote Config template from Firebase Cloud...
+✅ Successfully saved live template to: .../firebase/remote-config-template.json
+</code></pre>
+<ol start="2">
+<li>Open <code>firebase/remote-config-template.json</code> and update <code>countryTemplateId</code>&#39;s <code>defaultValue.value</code> from <code>country-food-guide-v0-0-1</code> to <code>country-animal-guide-v0-0-1</code>:</li>
+</ol>
+<pre><code class="language-json">&quot;countryTemplateId&quot;: {
+  &quot;defaultValue&quot;: {
+    &quot;value&quot;: &quot;country-animal-guide-v0-0-1&quot;
+  },
+  &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
+  &quot;valueType&quot;: &quot;STRING&quot;
+}
+</code></pre>
+<ol start="3">
+<li>Push and publish the updated Remote Config template back to Firebase:</li>
+</ol>
+<pre><code class="language-bash">npm run config:push
+</code></pre>
+<ul>
+<li><strong><code>npm run config:push</code></strong> (<code>firebase/scripts/deploy-remote-config.mjs push</code>) fetches the latest <code>version</code> / <code>etag</code> metadata from Firebase to prevent <code>409</code> conflicts, updates <code>firebase/remote-config-template.json</code>, and runs <code>npx firebase deploy --only remoteconfig --project default</code>.</li>
+<li><strong>Expected Output:</strong></li>
+</ul>
+<pre><code class="language-text">🔄 Preparing to push Remote Config template to Firebase Cloud...
+🔍 Fetching latest version metadata to avoid 409 conflicts...
+🚀 Deploying template via Firebase CLI...
+🎉 Remote Config deployment successfully completed!
+</code></pre>
+<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If <code>config:pull</code> or <code>config:push</code> fails on conference Wi-Fi, open <strong>Firebase Console -&gt; Remote Config</strong>, edit <code>countryTemplateId</code> to <code>country-animal-guide-v0-0-1</code>, click <strong>Save</strong>, and click <strong>Publish changes</strong>.</p>
+</aside>
+<ol start="4">
+<li><strong>Refresh</strong> your Angular app at <code>http://localhost:5005</code> and submit <code>Japan</code> again. The app now generates a <strong>national animal</strong> guide and image—with <strong>no Angular code changes and no redeployment needed</strong>.</li>
+</ol>
+<p><strong>What this means:</strong> Proves that changing Remote Config switches the live AI behavior and prompt template immediately on next fetch without rebuilding or redeploying your frontend.</p>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="16">
+        <div class="step-header">
+          <h2>17. Bonus: Add Real-Time Remote Config Listener &amp; Revert Without Refresh</h2>
+          <span class="step-duration">Estimated duration: 5 min</span>
+        </div>
+        <div class="step-body">
+          <aside class="callout callout-positive"><p><strong>Optional Bonus:</strong> If we are short on time during the workshop, you can skip this step—your app already supports switching Server Prompt Templates via Remote Config on refresh. Try this if you finish early or after the session!</p>
+</aside>
+<p>Finally, add a real-time Remote Config listener in <code>ConfigService</code> so updates to <code>AppRemoteConfig</code> take effect in-memory <strong>without refreshing the page</strong>, then revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code>.</p>
+<ol>
+<li>Open <code>src/app/core/firebase/config.service.ts</code> and update the <code>@angular/core</code> and <code>firebase/remote-config</code> imports at the top of the file:</li>
+</ol>
+<pre><code class="language-typescript">import { DestroyRef, inject, isDevMode, Service, signal } from &#39;@angular/core&#39;;
+// ...omitted...
+import type { RemoteConfig, Unsubscribe } from &#39;firebase/remote-config&#39;;
+import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate } from &#39;firebase/remote-config&#39;;
+</code></pre>
+<ol start="2">
+<li>Add <code>#unsubscribe</code> below <code>#ai: AI | null = null;</code>, then add <code>private registerRemoteConfigListener</code> at the bottom of <code>ConfigService</code> (see <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener">Add a real-time Remote Config listener</a>):</li>
+</ol>
+<pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
+
+  // ...omitted...
+
+  private registerRemoteConfigListener(remoteConfig: RemoteConfig): void {
+    if (this.#unsubscribe) {
+      return;
+    }
+
+    this.#unsubscribe = onConfigUpdate(remoteConfig, {
+      next: async (configUpdated) =&gt; {
+        try {
+          console.log(configUpdated.getUpdatedKeys());
+          await activate(remoteConfig);
+          this.#appConfig.set({
+            summarizeTemplateId: getString(remoteConfig, &#39;summarizeTemplateId&#39;),
+            countryTemplateId: getString(remoteConfig, &#39;countryTemplateId&#39;),
+          });
+        } catch(e) {
+          // swallow error
+          console.warn(&#39;Error in onConfigUpdate():&#39;, e)
+        }
+      },
+      error: (error) =&gt; {
+          console.log(&quot;Config update error:&quot;, error);
+      },
+      complete: () =&gt; {
+          console.log(&quot;Listening stopped.&quot;);
+      }
+    });
+  }
+</code></pre>
+<p><strong>What <code>onConfigUpdate(...)</code> does:</strong> <code>onConfigUpdate(remoteConfig, ...)</code> opens a real-time streaming listener to Firebase Remote Config and returns an <code>Unsubscribe</code> function (stored in <code>this.#unsubscribe</code>). Whenever a new Remote Config version is published, the <code>next</code> callback runs <code>await activate(remoteConfig)</code> to apply the newly fetched values in-memory and updates <code>this.#appConfig.set(...)</code>, so Angular components react immediately without a page reload; <code>error</code> and <code>complete</code> log connection errors or when listening stops.</p>
+<ol start="3">
+<li>Inside <code>loadRemoteConfig()</code>, call <code>this.registerRemoteConfigListener(rc);</code> right after <code>this.#appConfig.set(...)</code>:</li>
+</ol>
+<pre><code class="language-typescript">  private async loadRemoteConfig(): Promise&lt;void&gt; {
+    try {
+      const rc = getRemoteConfig(this.app);
+      // ...omitted...
+      this.#appConfig.set({
+        summarizeTemplateId: getString(rc, &#39;summarizeTemplateId&#39;),
+        countryTemplateId: getString(rc, &#39;countryTemplateId&#39;),
+      });
+      this.registerRemoteConfigListener(rc);
+    } catch (e) {
+      console.warn(&#39;Remote Config fetch timed out or failed. Using defaults:&#39;, e);
+    }
+  }
+</code></pre>
+<ol start="4">
+<li>Finally, add <code>#destroyRef</code> right below <code>#unsubscribe</code> and add <code>constructor()</code> to clean up the listener when <code>ConfigService</code> is destroyed:</li>
+</ol>
+<pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
+  #destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.#destroyRef.onDestroy(() =&gt; {
+      if (this.#unsubscribe) {
+        this.#unsubscribe();
+        this.#unsubscribe = null;
+      }
+    });
+  }
+</code></pre>
+<p><strong>What <code>this.#destroyRef.onDestroy(...)</code> does:</strong> Angular&#39;s <code>DestroyRef</code> registers a cleanup callback that runs automatically when <code>ConfigService</code> is destroyed (such as during app teardown or hot module reload). Calling <code>this.#unsubscribe()</code> closes the real-time <code>onConfigUpdate</code> stream and resets <code>#unsubscribe</code> to <code>null</code> to prevent memory leaks or dangling listeners.</p>
+<aside class="callout callout-positive"><p><strong>Note:</strong> Real-time Remote Config updates require enabling the <strong>Firebase Remote Config Realtime API</strong> in your Google Cloud project and keeping an active streaming connection. If conference Wi-Fi drops the stream, refresh the page as a fallback.</p>
+</aside>
+<ol start="5">
+<li>Revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code> in <code>firebase/remote-config-template.json</code>:<ul>
+<li>Run <code>npm run config:pull</code> to pull the latest template.</li>
+<li>Open <code>firebase/remote-config-template.json</code> and update <code>countryTemplateId</code>&#39;s <code>defaultValue.value</code> back to <code>&quot;country-food-guide-v0-0-1&quot;</code>:</li>
+</ul>
+</li>
+</ol>
+<pre><code class="language-json">&quot;countryTemplateId&quot;: {
+  &quot;defaultValue&quot;: {
+    &quot;value&quot;: &quot;country-food-guide-v0-0-1&quot;
+  },
+  &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
+  &quot;valueType&quot;: &quot;STRING&quot;
+}
+</code></pre>
+<ul>
+<li>Run <code>npm run config:push</code> to publish the updated <code>firebase/remote-config-template.json</code> back to Firebase (or update and publish in <strong>Firebase Console -&gt; Remote Config</strong>).</li>
+</ul>
+<ol start="6">
+<li><strong>Without refreshing</strong> <code>http://localhost:5005</code>, submit <code>Japan</code> again. <code>CountryComponent</code> reads the updated <code>countryTemplateId</code> from <code>ConfigService.appConfig()</code> and reverts to generating the <strong>Food Guide</strong>.</li>
+</ol>
+<p><strong>What this means:</strong> Demonstrates real-time Remote Config + Angular Signal reactivity—your running app picks up server-side template changes instantly in memory without even a browser refresh.</p>
+<aside class="callout callout-positive"><p><strong>Congratulations!</strong> You have built a secure Angular + Firebase AI Logic application using App Check (with local Debug Mode), Remote Config template versioning with real-time updates, and multimodal Server Prompt Templates grounded with Google Search.</p>
+</aside>
+<h3>Further Reading &amp; Resources</h3>
+<ul>
+<li><strong>Angular Documentation</strong>: <a href="https://angular.dev" target="_blank" rel="noopener">https://angular.dev</a></li>
+<li><strong>Get started with Firebase AI Logic Server Prompt Templates</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a></li>
+<li><strong>Enforce App Check for Firebase AI Logic</strong>: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a></li>
+<li><strong>Manage Server Prompt Template versions with Remote Config</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a></li>
+</ul>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="17">
+        <div class="step-header">
+          <h2>18. Appendix: Manual Fallback — Create Server Prompt Templates</h2>
           
         </div>
         <div class="step-body">
-          <aside class="callout callout-positive"><p><strong>Skip this step</strong> if all three templates were created and verified via Cloud Shell in the previous step.</p>
+          <aside class="callout callout-positive"><p><strong>Skip this appendix</strong> if all three templates were created and verified via Cloud Shell in Part 1.</p>
 </aside>
 <p>If Cloud Shell is unavailable or slow on conference Wi-Fi, follow the manual steps below in <strong>Firebase -&gt; AI Logic -&gt; Prompt templates</strong>.</p>
 <p>For each template, copy the code blocks below into the corresponding sections in the Firebase Console UI:</p>
@@ -711,733 +1297,6 @@ You are an expert at summarizing videos, finding the topic, and generating tags 
 <li>Click <strong>Create formatted test request</strong> to verify the request.</li>
 <li>Click <strong>Run Prompt test</strong> to get the result.</li>
 </ol>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="7">
-        <div class="step-header">
-          <h2>8. Part 1: Configure Firebase Remote Config</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
-        </div>
-        <div class="step-body">
-          <p>In the Firebase Console sidebar, navigate to <strong>Firebase -&gt; DevOps &amp; Engagement -&gt; Feature Flagging -&gt; Remote Config</strong>. Instead of adding parameters manually one by one, you can upload a JSON template file that defines both Server Prompt Template ID parameters (<code>countryTemplateId</code> and <code>summarizeTemplateId</code>), their <code>STRING</code> data types, descriptions, and default values in a single step.</p>
-<img src="images/remote-config-upload.png" alt="Upload from template" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol>
-<li><p>Download the template file: <a href="assets/remoteconfig.template.json" download="remoteconfig.template.json">Download remoteconfig.template.json</a></p>
-<p>Its contents (shown below for reference) define both parameters:</p>
-</li>
-</ol>
-<pre><code class="language-json">{
-  &quot;parameters&quot;: {
-    &quot;countryTemplateId&quot;: {
-      &quot;defaultValue&quot;: {
-        &quot;value&quot;: &quot;country-food-guide-v0-0-1&quot;
-      },
-      &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
-      &quot;valueType&quot;: &quot;STRING&quot;
-    },
-    &quot;summarizeTemplateId&quot;: {
-      &quot;defaultValue&quot;: {
-        &quot;value&quot;: &quot;summarize-youtube-url-v0-0-1&quot;
-      },
-      &quot;description&quot;: &quot;Summarize Template Id&quot;,
-      &quot;valueType&quot;: &quot;STRING&quot;
-    }
-  }
-}
-</code></pre>
-<ol start="2">
-<li>On the Remote Config welcome screen, click <strong>upload template</strong> (below <strong>Create configuration</strong>) and select <code>remoteconfig.template.json</code>. <em>(If your project already has a Remote Config configuration, click the <code>⋮</code> menu -&gt; <strong>Publish from a file</strong> instead.)</em></li>
-<li>Review the imported parameters and click <strong>Publish changes</strong> to make them available to your application.</li>
-</ol>
-<h3>Expected Output</h3>
-<p>After publishing, the Remote Config <strong>Parameters</strong> list displays both parameters with their default Server Prompt Template IDs:</p>
-<ul>
-<li><strong><code>countryTemplateId</code></strong> (<code>String</code>): <code>country-food-guide-v-0-0-1</code> — <em>Country Prompt Template Id</em></li>
-<li><strong><code>summarizeTemplateId</code></strong> (<code>String</code>): <code>summarize-youtube-url-v-0-0-1</code> — <em>Summarize Template Id</em></li>
-</ul>
-<img src="images/remote-config-overview.png" alt="New remote config parameters" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><p>Your Angular application will fetch these values at runtime so you can switch prompt template versions in Firebase without redeploying the frontend.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="8">
-        <div class="step-header">
-          <h2>9. Part 2: Clone Starter Repo, Link <code>.firebaserc</code>, and Run Setup Scripts</h2>
-          <span class="step-duration">Estimated duration: 5 min</span>
-        </div>
-        <div class="step-body">
-          <p>In Part 2, the Angular UI is already built for you. Your focus is connecting the Angular services to Firebase—<strong>App Check (Debug Mode)</strong>, <strong>Remote Config</strong>, and <strong>Firebase AI Logic Server Prompt Templates</strong>—and wiring the component generate buttons.</p>
-<ol>
-<li>Clone the Angular starter repository and install dependencies:</li>
-</ol>
-<pre><code class="language-bash">git clone https://github.com/railsstudent/devfest-2026-angular-ai-logic-starter.git
-cd devfest-2026-angular-ai-logic-starter
-npm install
-</code></pre>
-<aside class="callout callout-positive"><p><strong>No global Angular CLI needed:</strong> <code>@angular/cli</code> and <code>firebase-tools</code> are included in <code>devDependencies</code>, so <code>npm run firebase:emulators:start</code> and <code>npx firebase</code> work out of the box with <strong>Node.js 24+</strong>.</p>
-<p><strong>Starter vs. Solution:</strong> The <code>main</code> branch contains the starter app with <code>// TODO</code> markers. If you get stuck, you can inspect the <code>solution</code> branch for the complete implementation.</p>
-</aside>
-<ol start="2">
-<li>Log in to the Firebase CLI and set your Firebase <strong>Project ID</strong> as the <code>default</code> project in <code>.firebaserc</code>:</li>
-</ol>
-<pre><code class="language-bash">npx firebase login
-</code></pre>
-<p>To find it in the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Project ID</strong>. Open <code>.firebaserc</code> and replace <code>&lt;your-firebase-project-id&gt;</code> with your Project ID:</p>
-<pre><code class="language-json">{
-  &quot;projects&quot;: {
-    &quot;default&quot;: &quot;&lt;your-firebase-project-id&gt;&quot;
-  }
-}
-</code></pre>
-<ol start="3">
-<li>Copy <code>firebase/.env.example</code> to <code>firebase/.env</code>:</li>
-</ol>
-<pre><code class="language-bash">cp firebase/.env.example firebase/.env
-</code></pre>
-<p>In the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, copy the <strong>App nickname</strong>, and assign it to <code>APP_FIREBASE_WEB_APP_NAME</code> in <code>firebase/.env</code>:</p>
-<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
-</code></pre>
-<p>Leave <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;</code> empty for your first run.</p>
-<ol start="4">
-<li>Run the setup scripts to generate your Firebase config object and fetch your Remote Config defaults:</li>
-</ol>
-<pre><code class="language-bash">npm run config:generate
-npm run config:fetch
-</code></pre>
-<p>Here is exactly what each script does on your machine:</p>
-<ul>
-<li><strong><code>npm run config:generate</code></strong> (<code>firebase/scripts/generate-firebase-config.mjs</code>):<ul>
-<li><strong>Reads:</strong> <code>firebase/.env</code> and <code>.firebaserc</code> (<code>default</code> project).</li>
-<li><strong>Runs:</strong> <code>npx firebase apps:list WEB --json --project default</code> and <code>npx firebase apps:sdkconfig WEB &lt;appId&gt; --json --project default</code> via the Firebase CLI.</li>
-<li><strong>Writes:</strong> <code>public/firebase.config.json</code>.</li>
-<li><strong>Expected Output:</strong></li>
-</ul>
-</li>
-</ul>
-<pre><code class="language-text">Success: Loaded .env file
-Querying Firebase CLI for web app: &quot;&lt;Firebase Web App Display Name&gt;&quot;...
-Found Web App &quot;&lt;Firebase Web App Display Name&gt;&quot; with appId: 1:...:web:... Fetching SDK configuration...
-Successfully generated .../public/firebase.config.json
-</code></pre>
-<pre><code class="language-json">{
-  &quot;app&quot;: {
-    &quot;apiKey&quot;: &quot;&lt;your-api-key&gt;&quot;,
-    &quot;authDomain&quot;: &quot;&lt;your-project-id&gt;.firebaseapp.com&quot;,
-    &quot;projectId&quot;: &quot;&lt;your-project-id&gt;&quot;,
-    &quot;storageBucket&quot;: &quot;&lt;your-project-id&gt;.firebasestorage.app&quot;,
-    &quot;messagingSenderId&quot;: &quot;&lt;your-sender-id&gt;&quot;,
-    &quot;appId&quot;: &quot;&lt;your-app-id&gt;&quot;
-  },
-  &quot;appCheckDebugToken&quot;: &quot;&quot;
-}
-</code></pre>
-<ul>
-<li><strong><code>npm run config:fetch</code></strong> (<code>firebase/scripts/get-firebase-remote-config.mjs</code>):<ul>
-<li><strong>Reads:</strong> <code>.firebaserc</code> (<code>default</code> project).</li>
-<li><strong>Runs:</strong> <code>npx firebase remoteconfig:get --json --project default</code> via the Firebase CLI.</li>
-<li><strong>Writes:</strong> <code>public/remote-config-defaults.json</code>.</li>
-<li><strong>Expected Output:</strong></li>
-</ul>
-</li>
-</ul>
-<pre><code class="language-text">Successfully wrote .../public/remote-config-defaults.json
-</code></pre>
-<pre><code class="language-json">{
-  &quot;countryTemplateId&quot;: &quot;country-food-guide-v0-0-1&quot;,
-  &quot;summarizeTemplateId&quot;: &quot;summarize-youtube-url-v0-0-1&quot;
-}
-</code></pre>
-<p><em>Tip: Calling these Firebase CLI scripts is free, though subject to standard API rate limits—run them manually when needed rather than inside a loop or file watcher.</em></p>
-<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If the Firebase CLI scripts time out on venue Wi-Fi, you can create both files manually from the Firebase Console:</p>
-<ul>
-<li><strong><code>public/firebase.config.json</code></strong>: Go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, select <strong>Config</strong> under <strong>SDK setup and configuration</strong>, copy your <code>firebaseConfig</code> values into <code>&quot;app&quot;</code> (using valid JSON double-quoted keys as shown above), and add <code>&quot;appCheckDebugToken&quot;: &quot;&quot;</code>.</li>
-<li><strong><code>public/remote-config-defaults.json</code></strong>: Go to <strong>Firebase</strong> -&gt; <strong>DevOps &amp; Engagement</strong> -&gt; <strong>Feature Flagging</strong> -&gt; <strong>Remote Config</strong>, click the top-right <code>⋮</code> menu -&gt; <strong>Download default values</strong>, select <strong><code>.json</code></strong>, click <strong>Download file</strong>, and save/rename the downloaded <code>remote_config_defaults.json</code> file to <code>public/remote-config-defaults.json</code> (note the hyphens).</li>
-</ul>
-</aside>
-<p><strong>What this means:</strong> Even though Firebase Web SDK keys are public identifiers by design, committing an <code>apiKey</code> (<code>AIzaSy...</code>) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping <code>public/firebase.config.json</code> in <code>.gitignore</code> and generating it locally via script avoids noisy scanner alerts, while <code>npm run config:fetch</code> syncs <code>public/remote-config-defaults.json</code> with your project&#39;s Remote Config default values.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="9">
-        <div class="step-header">
-          <h2>10. Part 2: Initialize Firebase in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
-        </div>
-        <div class="step-body">
-          <p>Because your Firebase project enforces <strong>App Check</strong>, initializing Firebase locally happens in three short steps across the next tabs:</p>
-<ol>
-<li><p>Initialize <code>FirebaseApp</code> in <code>ConfigService</code> and hook it into <code>app.config.ts</code>.</p>
-</li>
-<li><p>Enable <code>AppCheck</code> with <code>ReCaptchaEnterpriseProvider</code> in debug mode and register your debug token in the Firebase Console.</p>
-</li>
-<li><p>Save the debug token in <code>firebase/.env</code> and regenerate <code>public/firebase.config.json</code> (see <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev">Use App Check with the debug provider</a>).</p>
-</li>
-<li><p>Open <code>src/app/core/firebase/config.service.ts</code>:</p>
-<ul>
-<li>At the top of the file, import <code>firebaseConfig</code> from <code>&#39;@/public/firebase.config.json&#39;</code> (enabled via <code>&quot;resolveJsonModule&quot;: true</code> in <code>tsconfig.json</code>) and <code>initializeApp</code> from <code>&#39;firebase/app&#39;</code>:</li>
-</ul>
-</li>
-</ol>
-<pre><code class="language-typescript">import firebaseConfig from &#39;@/public/firebase.config.json&#39;;
-import { initializeApp } from &#39;firebase/app&#39;;
-</code></pre>
-<ul>
-<li>Inside <code>ConfigService</code> (below <code>get app()</code>), add the <code>initialize()</code> method:</li>
-</ul>
-<pre><code class="language-typescript">  initialize(): void {
-    // Prevent double initialization
-    if (this.#firebaseApp) {
-      return;
-    }
-    this.#firebaseApp = initializeApp(firebaseConfig.app);
-  }
-</code></pre>
-<ol start="2">
-<li>Open <code>src/app/app.config.ts</code>:<ul>
-<li>At the top of the file, add <code>inject</code> and <code>provideAppInitializer</code> to the <code>&#39;@angular/core&#39;</code> import, and import <code>ConfigService</code>:</li>
-</ul>
-</li>
-</ol>
-<pre><code class="language-typescript">import { inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from &#39;@angular/core&#39;;
-import { ConfigService } from &#39;./core/firebase/config.service&#39;;
-</code></pre>
-<ul>
-<li>Inside <code>appConfig.providers</code>, add <code>provideAppInitializer</code> after <code>provideRouter(...)</code> so Angular calls <code>ConfigService.initialize()</code> at application startup:</li>
-</ul>
-<pre><code class="language-typescript">    provideAppInitializer(() =&gt; inject(ConfigService).initialize()),
-</code></pre>
-<p><strong>What this means:</strong> Initializes your <code>FirebaseApp</code> singleton once at Angular application startup using the locally generated <code>public/firebase.config.json</code>.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="10">
-        <div class="step-header">
-          <h2>11. Part 2: Configure App Check Debug Mode and Register Your Debug Token in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 4 min</span>
-        </div>
-        <div class="step-body">
-          <ol>
-<li>Open <code>src/app/core/firebase/config.service.ts</code>:<ul>
-<li>At the top of the file, import <code>initializeAppCheck</code> and <code>ReCaptchaEnterpriseProvider</code> from <code>&#39;firebase/app-check&#39;</code>:</li>
-</ul>
-</li>
-</ol>
-<pre><code class="language-typescript">import { initializeAppCheck, ReCaptchaEnterpriseProvider } from &#39;firebase/app-check&#39;;
-</code></pre>
-<ul>
-<li>Inside <code>initialize()</code> (right below <code>this.#firebaseApp = initializeApp(firebaseConfig.app);</code>), configure <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> and initialize App Check:</li>
-</ul>
-<pre><code class="language-typescript">    // configure app check debug token
-    (globalThis as Record&lt;string, unknown&gt;)[&#39;FIREBASE_APPCHECK_DEBUG_TOKEN&#39;] =
-      firebaseConfig.appCheckDebugToken || true;
-
-    initializeAppCheck(this.#firebaseApp, {
-      provider: new ReCaptchaEnterpriseProvider(&#39;dummyKey&#39;),
-      isTokenAutoRefreshEnabled: true,
-    });
-</code></pre>
-<aside class="callout callout-positive"><p><strong>Why does <code>&#39;dummyKey&#39;</code> in <code>ReCaptchaEnterpriseProvider</code> work here?</strong> <code>initializeAppCheck()</code> requires a provider instance such as <code>ReCaptchaEnterpriseProvider</code>. However, when <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> is set, the Firebase App Check SDK intercepts token requests and exchanges your local debug token instead of calling reCAPTCHA Enterprise. In a production deployment, you replace <code>&#39;dummyKey&#39;</code> with a real reCAPTCHA Enterprise site key created in Google Cloud (see <a href="https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider">Get started using App Check with reCAPTCHA Enterprise on web apps</a> if you are interested in configuring this provider).</p>
-</aside>
-<ol start="2">
-<li>If your app is currently running, stop it (<code>Ctrl+C</code>), then start the Firebase App Hosting emulator to restart the app:</li>
-</ol>
-<pre><code class="language-bash">npm run firebase:emulators:start
-</code></pre>
-<ol start="3">
-<li>Navigate to <code>http://localhost:5005</code> in your browser and open <strong>Chrome DevTools -&gt; Console</strong>. Find the App Check debug log:</li>
-</ol>
-<pre><code class="language-text">Firebase App Check debug token: &lt;app check debug token&gt;
-</code></pre>
-<p>Copy <code>&lt;app check debug token&gt;</code> and paste it to a temporary location first.</p>
-<ol start="4">
-<li>In the <strong>Firebase Console</strong>, go to <strong>Firebase -&gt; App Check -&gt; Apps -&gt; Your apps</strong>, click the <strong><code>⋮</code> (three dots)</strong> menu on the right side of your web app row <em>(this menu is easy to miss)</em>, and select <strong>Manage debug tokens</strong> -&gt; <strong>Add debug token</strong>.</li>
-</ol>
-<img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol start="5">
-<li>Input a recognizable name (for example, <code>Local Dev</code>), paste <code>&lt;app check debug token&gt;</code> into <strong>Value</strong>, and click <strong>Save</strong>.</li>
-</ol>
-<p><strong>What this means:</strong> Authorizes your local debug token in Firebase App Check so Firebase AI Logic accepts requests from your local machine while keeping App Check enforcement active.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="11">
-        <div class="step-header">
-          <h2>12. Part 2: Update <code>firebase/.env</code> and Regenerate <code>public/firebase.config.json</code></h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
-        </div>
-        <div class="step-body">
-          <ol>
-<li>Paste that exact registered UUID into <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN</code> in <code>firebase/.env</code>:</li>
-</ol>
-<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;
-</code></pre>
-<ol start="2">
-<li>Regenerate <code>public/firebase.config.json</code> so <code>&quot;appCheckDebugToken&quot;</code> contains your registered UUID, then restart the emulator:</li>
-</ol>
-<pre><code class="language-bash">npm run config:generate
-npm run firebase:emulators:start
-</code></pre>
-<aside class="callout callout-positive"><p><strong>What is <code>&quot;appCheckDebugToken&quot;</code> and why pin the UUID in <code>.env</code>?</strong></p>
-<ul>
-<li><strong>Why not leave it as <code>true</code>?</strong> When <code>FIREBASE_APPCHECK_DEBUG_TOKEN</code> is <code>true</code>, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to <code>&quot;appCheckDebugToken&quot;</code> lets <strong>all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token</strong>.</li>
-<li><strong>Why keep it out of Git?</strong> Unlike your Firebase Web <code>apiKey</code>, an <code>appCheckDebugToken</code> grants verified access to your protected backend resources (including Firebase AI Logic quota) and <strong>must remain private</strong>. Keeping <code>firebase/.env</code> and <code>public/firebase.config.json</code> in <code>.gitignore</code> ensures you never commit your debug token to GitHub.</li>
-</ul>
-</aside>
-<p><strong>What this means:</strong> Firebase AI Logic blocks unverified requests when App Check is enforced; initializing <code>FirebaseApp</code> + <code>AppCheck</code> on startup and pinning your registered debug token in <code>firebase/.env</code> authorizes your local environment across browsers without exposing secrets in Git.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="12">
-        <div class="step-header">
-          <h2>13. Part 2: Create the Firebase AI Backend in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
-        </div>
-        <div class="step-body">
-          <p>Now that <code>FirebaseApp</code> and <code>AppCheck</code> are initialized, create the Firebase AI Logic backend instance in <code>ConfigService</code> so the rest of your app can access it via <code>aiBackend</code>.</p>
-<ol>
-<li>Open <code>src/app/core/firebase/config.service.ts</code>:<ul>
-<li>At the top of the file, import <code>getAI</code> and <code>AgentPlatformBackend</code> from <code>&#39;firebase/ai&#39;</code>:</li>
-</ul>
-</li>
-</ol>
-<pre><code class="language-typescript">import { getAI, AgentPlatformBackend } from &#39;firebase/ai&#39;;
-</code></pre>
-<ul>
-<li>Inside <code>initialize()</code> (right below <code>initializeAppCheck(...)</code>), initialize <code>this.#ai</code>:</li>
-</ul>
-<pre><code class="language-typescript">    this.#ai = getAI(this.#firebaseApp, {
-      backend: new AgentPlatformBackend(&#39;global&#39;),
-      useLimitedUseAppCheckTokens: true,
-    });
-</code></pre>
-<aside class="callout callout-positive"><p><strong>Why <code>AgentPlatformBackend</code> and <code>useLimitedUseAppCheckTokens</code>?</strong></p>
-<ul>
-<li><strong><code>new AgentPlatformBackend(&#39;global&#39;)</code></strong>: Connects Firebase AI Logic to the Agent Platform Gemini API backend.</li>
-<li><strong><code>useLimitedUseAppCheckTokens: true</code></strong>: Requests single-use App Check tokens for AI Logic calls, adding replay protection for sensitive generative AI endpoints.</li>
-</ul>
-</aside>
-<p><strong>What this means:</strong> Initializes your <code>AI</code> backend singleton on <code>ConfigService</code> with App Check protection enabled, ready for services to call <code>configService.aiBackend</code>.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="13">
-        <div class="step-header">
-          <h2>14. Part 2: Fetch Server Template IDs into <code>AppRemoteConfig</code> in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 4 min</span>
-        </div>
-        <div class="step-body">
-          <p>Next, update <code>ConfigService</code> to fetch your Remote Config parameters and store them in the <code>#appConfig</code> signal (<code>AppRemoteConfig</code>), which is exposed as the read-only <code>appConfig</code> signal.</p>
-<ol>
-<li>Open <code>src/app/core/firebase/config.service.ts</code> and add the Remote Config imports (<code>remoteConfigDefault</code>, <code>isDevMode</code>, and <code>firebase/remote-config</code>):</li>
-</ol>
-<pre><code class="language-typescript">import remoteConfigDefault from &#39;@/public/remote-config-defaults.json&#39;;
-import { isDevMode, Service, signal } from &#39;@angular/core&#39;;
-import { fetchAndActivate, getRemoteConfig, getString } from &#39;firebase/remote-config&#39;;
-</code></pre>
-<ol start="2">
-<li>Add the cache-duration constants above <code>@Service()</code>:</li>
-</ol>
-<pre><code class="language-typescript">const SECONDS = 60;
-const MILLISECONDS = 1000;
-const ONE_HOUR_IN_MILLISECONDS = SECONDS * SECONDS * MILLISECONDS;
-</code></pre>
-<ol start="3">
-<li>At the end of <code>initialize()</code>, call <code>await this.loadRemoteConfig();</code>:</li>
-</ol>
-<pre><code class="language-typescript">  async initialize(): Promise&lt;void&gt; {
-    // ...omitted...
-
-    await this.loadRemoteConfig();
-  }
-</code></pre>
-<ol start="4">
-<li>Add the <code>private async loadRemoteConfig()</code> method to <code>ConfigService</code>:</li>
-</ol>
-<pre><code class="language-typescript">  private async loadRemoteConfig(): Promise&lt;void&gt; {
-    try {
-      const rc = getRemoteConfig(this.app);
-      rc.defaultConfig = remoteConfigDefault;
-      rc.settings.minimumFetchIntervalMillis = isDevMode() ? 0 : ONE_HOUR_IN_MILLISECONDS;
-      await fetchAndActivate(rc);
-      this.#appConfig.set({
-        summarizeTemplateId: getString(rc, &#39;summarizeTemplateId&#39;),
-        countryTemplateId: getString(rc, &#39;countryTemplateId&#39;),
-      });
-    } catch (e) {
-      console.warn(&#39;Remote Config fetch timed out or failed. Using defaults:&#39;, e);
-    }
-  }
-</code></pre>
-<ol start="5">
-<li>Open <code>src/app/app.config.ts</code> and update <code>provideAppInitializer</code> to <code>await configService.initialize()</code> so Angular waits for Firebase initialization and Remote Config loading to finish before rendering:</li>
-</ol>
-<pre><code class="language-typescript">    provideAppInitializer(async () =&gt; {
-      const configService = inject(ConfigService);
-      await configService.initialize();
-    }),
-</code></pre>
-<p><strong>What this means:</strong></p>
-<ul>
-<li><strong>Updating the Angular Signal (<code>this.#appConfig.set(...)</code>):</strong> <code>#appConfig</code> is an Angular Signal initialized with empty default values (<code>countryTemplateId: &#39;&#39;</code>, <code>summarizeTemplateId: &#39;&#39;</code>). Calling <code>this.#appConfig.set(...)</code> overwrites those default values in the signal with the dynamic template IDs fetched from Remote Config, and any code reading <code>configService.appConfig()</code> automatically receives the updated values.</li>
-<li><strong>Dev vs. production fetch interval (<code>minimumFetchIntervalMillis</code>):</strong> This setting controls how long the browser caches fetched Remote Config values locally before <code>fetchAndActivate(rc)</code> makes another network request. In development (<code>isDevMode()</code> is <code>true</code>), <code>0</code> disables the local cache so template ID changes published in the Firebase Console appear on your next page reload. In production (<code>isDevMode()</code> is <code>false</code>), <code>ONE_HOUR_IN_MILLISECONDS</code> caches values in the browser for 1 hour to reduce network requests and avoid rate limits.</li>
-<li><strong>Decoupled template versions:</strong> Your Angular app asks Firebase Remote Config which server prompt template ID to run instead of hardcoding template names in client code.</li>
-</ul>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="14">
-        <div class="step-header">
-          <h2>15. Part 2: Implement <code>AiService</code> for Server Prompt Templates</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
-        </div>
-        <div class="step-body">
-          <p>Now implement <code>AiService</code>, which uses <code>aiBackend</code> from <code>ConfigService</code> (<code>getTemplateGenerativeModel</code>) and exposes <code>generateResponse</code> and <code>generateInlineData</code> for calling server prompt templates.</p>
-<ol>
-<li>Open <code>src/app/core/firebase/ai.service.ts</code>, delete the <code>eslint-disable-next-line</code> comments, and replace the bodies of <code>generateResponse</code> and <code>generateInlineData</code>:</li>
-</ol>
-<pre><code class="language-typescript">// ...omitted...
-
-  async generateResponse(request: TemplateRequest): Promise&lt;Content | undefined&gt; {
-    const result = await this.getTemplateModel().generateContent(request);
-    const response = result.response;
-
-    const firstContent = (response.candidates || []).find((c) =&gt; c.content.parts.length &gt; 0);
-    return firstContent?.content;
-  }
-
-  async generateInlineData(request: TemplateRequest): Promise&lt;GenerativeContentBlob | undefined&gt; {
-    const result = await this.getTemplateModel().generateContent(request);
-    const response = result.response;
-
-    const parts = response.inlineDataParts();
-    if (!parts) {
-      return undefined;
-    }
-
-    const imagePart = parts.find((part) =&gt; !!part);
-    return imagePart?.inlineData;
-  }
-</code></pre>
-<p><strong>What this means:</strong></p>
-<ul>
-<li><strong>Centralized template calls:</strong> Both methods accept a <code>TemplateRequest</code> (<code>templateId</code> and <code>templateVariables</code>) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.</li>
-<li><strong><code>generateResponse</code> vs. <code>generateInlineData</code>:</strong> <code>generateResponse</code> returns the first non-empty candidate <code>Content</code> for text or structured responses, while <code>generateInlineData</code> extracts the first <code>GenerativeContentBlob</code> from <code>inlineDataParts()</code> for generated images.</li>
-</ul>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="15">
-        <div class="step-header">
-          <h2>16. Part 2: Connect Component Generate Buttons to Services</h2>
-          <span class="step-duration">Estimated duration: 5 min</span>
-        </div>
-        <div class="step-body">
-          <ol>
-<li>Open <code>src/app/features/summarizer/summarizer.component.ts</code> and add the <code>AiService</code>, <code>ConfigService</code>, and <code>inject</code> imports at the top of the file:</li>
-</ol>
-<pre><code class="language-typescript">import { AiService } from &#39;@/core/firebase/ai.service&#39;;
-import { ConfigService } from &#39;@/core/firebase/config.service&#39;;
-import { Component, inject, signal } from &#39;@angular/core&#39;;
-</code></pre>
-<ol start="2">
-<li>At the top of the <code>SummarizerComponent</code> class body (right above <code>summarizerModel</code>), inject <code>AiService</code> and <code>ConfigService</code>:</li>
-</ol>
-<pre><code class="language-typescript">export default class SummarizerComponent {
-  #aiService = inject(AiService);
-  #configService = inject(ConfigService);
-
-  // ...omitted...
-</code></pre>
-<ol start="3">
-<li>Inside <code>summarizerForm</code>, replace the <code>submission</code> option so form submission reads <code>summarizeTemplateId</code> from <code>ConfigService</code> and calls <code>AiService.generateResponse</code>:</li>
-</ol>
-<pre><code class="language-typescript">  summarizerForm = form(
-    this.summarizerModel,
-    (schemaPath) =&gt; {
-      // ...omitted...
-    },
-    {
-      submission: {
-        action: async () =&gt; {
-          this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
-          try {
-            const templateId = this.#configService.appConfig().summarizeTemplateId;
-            const result = await this.#aiService.generateResponse({
-              templateId,
-              templateVariables: this.summarizerModel(),
-            });
-
-            const videoSummary =
-              result &amp;&amp; result.type === &#39;text&#39; ? (JSON.parse(result.text) as VideoSummary) : DEFAULT_VIDEO_SUMMARY;
-            this.videoSummary.set(videoSummary);
-            return undefined;
-          } catch (e) {
-            this.videoSummary.set(DEFAULT_VIDEO_SUMMARY);
-            return { kind: &#39;serverError&#39;, message: &#39;Failed to submit form&#39; };
-          }
-        },
-      },
-    },
-  );
-</code></pre>
-<p><strong>What <code>submission.action</code> does:</strong> When the Signal Form is submitted, <code>action</code> reads <code>summarizeTemplateId</code> from <code>#configService.appConfig()</code>, calls <code>#aiService.generateResponse(...)</code> with <code>this.summarizerModel()</code>, parses the JSON <code>VideoSummary</code> into <code>this.videoSummary</code>, and returns <code>{ kind: &#39;serverError&#39;, message: &#39;Failed to submit form&#39; }</code> if the request fails.</p>
-<p>Now connect <code>CountryComponent</code> to <code>ConfigService</code> and <code>AiService</code>.</p>
-<ol start="4">
-<li>Open <code>src/app/features/country/country.component.ts</code> and add the <code>AiService</code>, <code>ConfigService</code>, <code>computed</code>, and <code>inject</code> imports at the top of the file:</li>
-</ol>
-<pre><code class="language-typescript">import { AiService } from &#39;@/core/firebase/ai.service&#39;;
-import { ConfigService } from &#39;@/core/firebase/config.service&#39;;
-import { Component, computed, inject, signal } from &#39;@angular/core&#39;;
-</code></pre>
-<ol start="5">
-<li>Inside the <code>CountryComponent</code> class body, inject <code>AiService</code> and <code>ConfigService</code> right below <code>readonly countries = countryData.countries;</code>, and add the <code>countryTemplateId</code> computed signal below <code>imageUrl</code>:</li>
-</ol>
-<pre><code class="language-typescript">export default class CountryComponent {
-  readonly countries = countryData.countries;
-  #aiService = inject(AiService);
-  #configService = inject(ConfigService);
-
-  // ...omitted...
-  imageUrl = signal(&#39;&#39;);
-  countryTemplateId = computed(() =&gt; this.#configService.appConfig().countryTemplateId);
-</code></pre>
-<ol start="6">
-<li>Inside <code>countryForm</code>, replace the <code>submission</code> option so form submission reads <code>this.countryTemplateId()</code> and calls <code>AiService.generateInlineData</code>:</li>
-</ol>
-<pre><code class="language-typescript">  countryForm = form(
-    this.countryModel,
-    (schemaPath) =&gt; {
-      // ...omitted...
-    },
-    {
-      submission: {
-        action: async () =&gt; {
-          try {
-            this.imageUrl.set(&#39;&#39;);
-            const result = await this.#aiService.generateInlineData({
-              templateId: this.countryTemplateId(),
-              templateVariables: this.countryModel(),
-            });
-
-            this.imageUrl.set(result);
-            return undefined;
-          } catch (e) {
-            console.log(e);
-            this.imageUrl.set(&#39;&#39;);
-            return { kind: &#39;serverError&#39;, message: &#39;Failed to submit form&#39; };
-          }
-        },
-      },
-    },
-  );
-</code></pre>
-<p><strong>What this means:</strong> <code>countryTemplateId</code> reacts automatically to changes in <code>ConfigService.appConfig()</code>. When the Signal Form is submitted, <code>submission.action</code> calls <code>#aiService.generateInlineData(...)</code> with <code>this.countryTemplateId()</code> and <code>this.countryModel()</code>, then updates <code>this.imageUrl</code> to render the generated image in the UI.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="16">
-        <div class="step-header">
-          <h2>17. Part 2: Test the App on <code>http://localhost:5005</code></h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
-        </div>
-        <div class="step-body">
-          <p>Verify that the entire local stack works end-to-end before testing Remote Config template switching.</p>
-<ol>
-<li><p>Open <code>http://localhost:5005</code> in your browser.</p>
-</li>
-<li><p><strong>Test Country Guide</strong>: Enter a country (for example, <code>Japan</code>) and click <strong>Generate</strong>. Verify that the app displays the dish description, the generated food image (<code>country-food-guide-v0-0-1</code>), and the Google Search grounding sources.</p>
-</li>
-<li><p><strong>Test YouTube Summarizer</strong>: Paste a public YouTube URL (for example, <code>https://www.youtube.com/watch?v=cGuyrANVi4A</code>) and click <strong>Generate Summary</strong>. Verify that <code>summarize-youtube-url-v0-0-1</code> returns a concise summary.</p>
-</li>
-</ol>
-<p><strong>What this means:</strong> Confirms the full pipeline—App Check debug token -&gt; Remote Config template IDs -&gt; AI Logic Server Prompt Templates -&gt; grounded multimodal UI output—works together locally.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="17">
-        <div class="step-header">
-          <h2>18. Part 2: Update <code>countryTemplateId</code> to Animal Guide and Refresh</h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
-        </div>
-        <div class="step-body">
-          <p>Now update <code>countryTemplateId</code> in Remote Config from <code>country-food-guide-v0-0-1</code> to <code>country-animal-guide-v0-0-1</code> using the CLI scripts, then refresh the browser to see the AI output change with <strong>zero Angular code changes and zero redeployment</strong>.</p>
-<ol>
-<li>Pull the live Remote Config template from Firebase into <code>firebase/remote-config-template.json</code>:</li>
-</ol>
-<pre><code class="language-bash">npm run config:pull
-</code></pre>
-<ul>
-<li><strong><code>npm run config:pull</code></strong> (<code>firebase/scripts/deploy-remote-config.mjs pull</code>) calls <code>npx firebase remoteconfig:get --json --project default</code> and writes <code>firebase/remote-config-template.json</code>.</li>
-<li><strong>Expected Output:</strong></li>
-</ul>
-<pre><code class="language-text">📥 Pulling active Remote Config template from Firebase Cloud...
-✅ Successfully saved live template to: .../firebase/remote-config-template.json
-</code></pre>
-<ol start="2">
-<li>Open <code>firebase/remote-config-template.json</code> and update <code>countryTemplateId</code>&#39;s <code>defaultValue.value</code> from <code>country-food-guide-v0-0-1</code> to <code>country-animal-guide-v0-0-1</code>:</li>
-</ol>
-<pre><code class="language-json">&quot;countryTemplateId&quot;: {
-  &quot;defaultValue&quot;: {
-    &quot;value&quot;: &quot;country-animal-guide-v0-0-1&quot;
-  },
-  &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
-  &quot;valueType&quot;: &quot;STRING&quot;
-}
-</code></pre>
-<ol start="3">
-<li>Push and publish the updated Remote Config template back to Firebase:</li>
-</ol>
-<pre><code class="language-bash">npm run config:push
-</code></pre>
-<ul>
-<li><strong><code>npm run config:push</code></strong> (<code>firebase/scripts/deploy-remote-config.mjs push</code>) fetches the latest <code>version</code> / <code>etag</code> metadata from Firebase to prevent <code>409</code> conflicts, updates <code>firebase/remote-config-template.json</code>, and runs <code>npx firebase deploy --only remoteconfig --project default</code>.</li>
-<li><strong>Expected Output:</strong></li>
-</ul>
-<pre><code class="language-text">🔄 Preparing to push Remote Config template to Firebase Cloud...
-🔍 Fetching latest version metadata to avoid 409 conflicts...
-🚀 Deploying template via Firebase CLI...
-🎉 Remote Config deployment successfully completed!
-</code></pre>
-<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If <code>config:pull</code> or <code>config:push</code> fails on conference Wi-Fi, open <strong>Firebase Console -&gt; Remote Config</strong>, edit <code>countryTemplateId</code> to <code>country-animal-guide-v0-0-1</code>, click <strong>Save</strong>, and click <strong>Publish changes</strong>.</p>
-</aside>
-<ol start="4">
-<li><strong>Refresh</strong> your Angular app at <code>http://localhost:5005</code> and submit <code>Japan</code> again. The app now generates a <strong>national animal</strong> guide and image—with <strong>no Angular code changes and no redeployment needed</strong>.</li>
-</ol>
-<p><strong>What this means:</strong> Proves that changing Remote Config switches the live AI behavior and prompt template immediately on next fetch without rebuilding or redeploying your frontend.</p>
-
-        </div>
-      </section>
-
-      <section class="step-panel" data-step="18">
-        <div class="step-header">
-          <h2>19. Bonus: Add Real-Time Remote Config Listener &amp; Revert Without Refresh</h2>
-          <span class="step-duration">Estimated duration: 5 min</span>
-        </div>
-        <div class="step-body">
-          <aside class="callout callout-positive"><p><strong>Optional Bonus:</strong> If we are short on time during the workshop, you can skip this step—your app already supports switching Server Prompt Templates via Remote Config on refresh. Try this if you finish early or after the session!</p>
-</aside>
-<p>Finally, add a real-time Remote Config listener in <code>ConfigService</code> so updates to <code>AppRemoteConfig</code> take effect in-memory <strong>without refreshing the page</strong>, then revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code>.</p>
-<ol>
-<li>Open <code>src/app/core/firebase/config.service.ts</code> and update the <code>@angular/core</code> and <code>firebase/remote-config</code> imports at the top of the file:</li>
-</ol>
-<pre><code class="language-typescript">import { DestroyRef, inject, isDevMode, Service, signal } from &#39;@angular/core&#39;;
-// ...omitted...
-import type { RemoteConfig, Unsubscribe } from &#39;firebase/remote-config&#39;;
-import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate } from &#39;firebase/remote-config&#39;;
-</code></pre>
-<ol start="2">
-<li>Add <code>#unsubscribe</code> below <code>#ai: AI | null = null;</code>, then add <code>private registerRemoteConfigListener</code> at the bottom of <code>ConfigService</code> (see <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener">Add a real-time Remote Config listener</a>):</li>
-</ol>
-<pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
-
-  // ...omitted...
-
-  private registerRemoteConfigListener(remoteConfig: RemoteConfig): void {
-    if (this.#unsubscribe) {
-      return;
-    }
-
-    this.#unsubscribe = onConfigUpdate(remoteConfig, {
-      next: async (configUpdated) =&gt; {
-        try {
-          console.log(configUpdated.getUpdatedKeys());
-          await activate(remoteConfig);
-          this.#appConfig.set({
-            summarizeTemplateId: getString(remoteConfig, &#39;summarizeTemplateId&#39;),
-            countryTemplateId: getString(remoteConfig, &#39;countryTemplateId&#39;),
-          });
-        } catch(e) {
-          // swallow error
-          console.warn(&#39;Error in onConfigUpdate():&#39;, e)
-        }
-      },
-      error: (error) =&gt; {
-          console.log(&quot;Config update error:&quot;, error);
-      },
-      complete: () =&gt; {
-          console.log(&quot;Listening stopped.&quot;);
-      }
-    });
-  }
-</code></pre>
-<p><strong>What <code>onConfigUpdate(...)</code> does:</strong> <code>onConfigUpdate(remoteConfig, ...)</code> opens a real-time streaming listener to Firebase Remote Config and returns an <code>Unsubscribe</code> function (stored in <code>this.#unsubscribe</code>). Whenever a new Remote Config version is published, the <code>next</code> callback runs <code>await activate(remoteConfig)</code> to apply the newly fetched values in-memory and updates <code>this.#appConfig.set(...)</code>, so Angular components react immediately without a page reload; <code>error</code> and <code>complete</code> log connection errors or when listening stops.</p>
-<ol start="3">
-<li>Inside <code>loadRemoteConfig()</code>, call <code>this.registerRemoteConfigListener(rc);</code> right after <code>this.#appConfig.set(...)</code>:</li>
-</ol>
-<pre><code class="language-typescript">  private async loadRemoteConfig(): Promise&lt;void&gt; {
-    try {
-      const rc = getRemoteConfig(this.app);
-      // ...omitted...
-      this.#appConfig.set({
-        summarizeTemplateId: getString(rc, &#39;summarizeTemplateId&#39;),
-        countryTemplateId: getString(rc, &#39;countryTemplateId&#39;),
-      });
-      this.registerRemoteConfigListener(rc);
-    } catch (e) {
-      console.warn(&#39;Remote Config fetch timed out or failed. Using defaults:&#39;, e);
-    }
-  }
-</code></pre>
-<ol start="4">
-<li>Finally, add <code>#destroyRef</code> right below <code>#unsubscribe</code> and add <code>constructor()</code> to clean up the listener when <code>ConfigService</code> is destroyed:</li>
-</ol>
-<pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
-  #destroyRef = inject(DestroyRef);
-
-  constructor() {
-    this.#destroyRef.onDestroy(() =&gt; {
-      if (this.#unsubscribe) {
-        this.#unsubscribe();
-        this.#unsubscribe = null;
-      }
-    });
-  }
-</code></pre>
-<p><strong>What <code>this.#destroyRef.onDestroy(...)</code> does:</strong> Angular&#39;s <code>DestroyRef</code> registers a cleanup callback that runs automatically when <code>ConfigService</code> is destroyed (such as during app teardown or hot module reload). Calling <code>this.#unsubscribe()</code> closes the real-time <code>onConfigUpdate</code> stream and resets <code>#unsubscribe</code> to <code>null</code> to prevent memory leaks or dangling listeners.</p>
-<aside class="callout callout-positive"><p><strong>Note:</strong> Real-time Remote Config updates require enabling the <strong>Firebase Remote Config Realtime API</strong> in your Google Cloud project and keeping an active streaming connection. If conference Wi-Fi drops the stream, refresh the page as a fallback.</p>
-</aside>
-<ol start="5">
-<li>Revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code> in <code>firebase/remote-config-template.json</code>:<ul>
-<li>Run <code>npm run config:pull</code> to pull the latest template.</li>
-<li>Open <code>firebase/remote-config-template.json</code> and update <code>countryTemplateId</code>&#39;s <code>defaultValue.value</code> back to <code>&quot;country-food-guide-v0-0-1&quot;</code>:</li>
-</ul>
-</li>
-</ol>
-<pre><code class="language-json">&quot;countryTemplateId&quot;: {
-  &quot;defaultValue&quot;: {
-    &quot;value&quot;: &quot;country-food-guide-v0-0-1&quot;
-  },
-  &quot;description&quot;: &quot;Country Prompt Template Id&quot;,
-  &quot;valueType&quot;: &quot;STRING&quot;
-}
-</code></pre>
-<ul>
-<li>Run <code>npm run config:push</code> to publish the updated <code>firebase/remote-config-template.json</code> back to Firebase (or update and publish in <strong>Firebase Console -&gt; Remote Config</strong>).</li>
-</ul>
-<ol start="6">
-<li><strong>Without refreshing</strong> <code>http://localhost:5005</code>, submit <code>Japan</code> again. <code>CountryComponent</code> reads the updated <code>countryTemplateId</code> from <code>ConfigService.appConfig()</code> and reverts to generating the <strong>Food Guide</strong>.</li>
-</ol>
-<p><strong>What this means:</strong> Demonstrates real-time Remote Config + Angular Signal reactivity—your running app picks up server-side template changes instantly in memory without even a browser refresh.</p>
-<aside class="callout callout-positive"><p><strong>Congratulations!</strong> You have built a secure Angular + Firebase AI Logic application using App Check (with local Debug Mode), Remote Config template versioning with real-time updates, and multimodal Server Prompt Templates grounded with Google Search.</p>
-</aside>
-<h3>Further Reading &amp; Resources</h3>
-<ul>
-<li><strong>Angular Documentation</strong>: <a href="https://angular.dev" target="_blank" rel="noopener">https://angular.dev</a></li>
-<li><strong>Get started with Firebase AI Logic Server Prompt Templates</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a></li>
-<li><strong>Enforce App Check for Firebase AI Logic</strong>: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a></li>
-<li><strong>Manage Server Prompt Template versions with Remote Config</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a></li>
-</ul>
 
         </div>
       </section>

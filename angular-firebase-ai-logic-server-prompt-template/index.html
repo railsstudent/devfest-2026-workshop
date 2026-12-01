@@ -625,11 +625,10 @@ npm install
 </ol>
 <pre><code class="language-bash">cp firebase/.env.example firebase/.env
 </code></pre>
-<p>In the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, copy the <strong>App nickname</strong>, and assign it to <code>APP_FIREBASE_WEB_APP_NAME</code> in <code>firebase/.env</code>:</p>
-<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
+<p>Open <code>firebase/.env</code> and clear the placeholder value so <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;</code> is empty for your first run:</p>
+<pre><code class="language-env">APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
 </code></pre>
-<p>Leave <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;</code> empty for your first run.</p>
+<p>The setup script automatically detects the single Web App in your Firebase project (make sure your project has exactly one Web App).</p>
 <ol start="4">
 <li>Run the setup script to generate your Firebase config object and fetch your Remote Config defaults:</li>
 </ol>
@@ -646,7 +645,7 @@ APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
 </li>
 </ul>
 <pre><code class="language-text">Success: Loaded .env file
-Querying Firebase CLI for web app: &quot;&lt;Firebase Web App Display Name&gt;&quot;...
+Querying Firebase CLI for Web App...
 Found Web App &quot;&lt;Firebase Web App Display Name&gt;&quot; with appId: 1:...:web:... Fetching SDK configuration...
 Successfully generated .../public/firebase.config.json
 </code></pre>
@@ -787,8 +786,7 @@ Successfully generated .../public/firebase.config.json
           <ol>
 <li>Paste that exact registered UUID into <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN</code> in <code>firebase/.env</code>:</li>
 </ol>
-<pre><code class="language-env">APP_FIREBASE_WEB_APP_NAME=&quot;&lt;App nickname&gt;&quot;
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;
+<pre><code class="language-env">APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;
 </code></pre>
 <ol start="2">
 <li>In a separate terminal, regenerate <code>public/firebase.config.json</code> so <code>&quot;appCheckDebugToken&quot;</code> contains your registered UUID (the running emulator hot-reloads the change automatically; refresh <code>http://localhost:5005</code> if needed):</li>

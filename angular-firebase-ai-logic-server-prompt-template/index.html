@@ -631,14 +631,13 @@ APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;
 </code></pre>
 <p>Leave <code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&quot;</code> empty for your first run.</p>
 <ol start="4">
-<li>Run the setup scripts to generate your Firebase config object and fetch your Remote Config defaults:</li>
+<li>Run the setup script to generate your Firebase config object and fetch your Remote Config defaults:</li>
 </ol>
-<pre><code class="language-bash">npm run config:generate
-npm run config:fetch
+<pre><code class="language-bash">npm run config:setup
 </code></pre>
-<p>Here is exactly what each script does on your machine:</p>
+<p>Here is exactly what <code>npm run config:setup</code> runs on your machine:</p>
 <ul>
-<li><strong><code>npm run config:generate</code></strong> (<code>firebase/scripts/generate-firebase-config.mjs</code>):<ul>
+<li><strong><code>firebase/scripts/generate-firebase-config.mjs</code></strong> (first step):<ul>
 <li><strong>Reads:</strong> <code>firebase/.env</code> and <code>.firebaserc</code> (<code>default</code> project).</li>
 <li><strong>Runs:</strong> <code>npx firebase apps:list WEB --json --project default</code> and <code>npx firebase apps:sdkconfig WEB &lt;appId&gt; --json --project default</code> via the Firebase CLI.</li>
 <li><strong>Writes:</strong> <code>public/firebase.config.json</code>.</li>
@@ -664,7 +663,7 @@ Successfully generated .../public/firebase.config.json
 }
 </code></pre>
 <ul>
-<li><strong><code>npm run config:fetch</code></strong> (<code>firebase/scripts/get-firebase-remote-config.mjs</code>):<ul>
+<li><strong><code>firebase/scripts/get-firebase-remote-config.mjs</code></strong> (second step):<ul>
 <li><strong>Reads:</strong> <code>.firebaserc</code> (<code>default</code> project).</li>
 <li><strong>Runs:</strong> <code>npx firebase remoteconfig:get --json --project default</code> via the Firebase CLI.</li>
 <li><strong>Writes:</strong> <code>public/remote-config-defaults.json</code>.</li>
@@ -679,14 +678,14 @@ Successfully generated .../public/firebase.config.json
   &quot;summarizeTemplateId&quot;: &quot;summarize-youtube-url-v0-0-1&quot;
 }
 </code></pre>
-<p><em>Tip: Calling these Firebase CLI scripts is free, though subject to standard API rate limits—run them manually when needed rather than inside a loop or file watcher.</em></p>
-<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If the Firebase CLI scripts time out on venue Wi-Fi, you can create both files manually from the Firebase Console:</p>
+<p><em>Tip: Calling <code>npm run config:setup</code> is free, though subject to standard API rate limits—run it manually when needed rather than inside a loop or file watcher.</em></p>
+<aside class="callout callout-positive"><p><strong>Slow Wi-Fi / CLI Fallback:</strong> If <code>npm run config:setup</code> times out on venue Wi-Fi, you can create both files manually from the Firebase Console:</p>
 <ul>
 <li><strong><code>public/firebase.config.json</code></strong>: Go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Your apps</strong>, select <strong>Config</strong> under <strong>SDK setup and configuration</strong>, copy your <code>firebaseConfig</code> values into <code>&quot;app&quot;</code> (using valid JSON double-quoted keys as shown above), and add <code>&quot;appCheckDebugToken&quot;: &quot;&quot;</code>.</li>
 <li><strong><code>public/remote-config-defaults.json</code></strong>: Go to <strong>Firebase</strong> -&gt; <strong>DevOps &amp; Engagement</strong> -&gt; <strong>Feature Flagging</strong> -&gt; <strong>Remote Config</strong>, click the top-right <code>⋮</code> menu -&gt; <strong>Download default values</strong>, select <strong><code>.json</code></strong>, click <strong>Download file</strong>, and save/rename the downloaded <code>remote_config_defaults.json</code> file to <code>public/remote-config-defaults.json</code> (note the hyphens).</li>
 </ul>
 </aside>
-<p><strong>What this means:</strong> Even though Firebase Web SDK keys are public identifiers by design, committing an <code>apiKey</code> (<code>AIzaSy...</code>) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping <code>public/firebase.config.json</code> in <code>.gitignore</code> and generating it locally via script avoids noisy scanner alerts, while <code>npm run config:fetch</code> syncs <code>public/remote-config-defaults.json</code> with your project&#39;s Remote Config default values.</p>
+<p><strong>What this means:</strong> Even though Firebase Web SDK keys are public identifiers by design, committing an <code>apiKey</code> (<code>AIzaSy...</code>) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping <code>public/firebase.config.json</code> in <code>.gitignore</code> and generating it locally via script avoids noisy scanner alerts, while <code>npm run config:setup</code> also syncs <code>public/remote-config-defaults.json</code> with your project&#39;s Remote Config default values.</p>
 
         </div>
       </section>
@@ -794,7 +793,7 @@ APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;
 <ol start="2">
 <li>In a separate terminal, regenerate <code>public/firebase.config.json</code> so <code>&quot;appCheckDebugToken&quot;</code> contains your registered UUID (the running emulator hot-reloads the change automatically; refresh <code>http://localhost:5005</code> if needed):</li>
 </ol>
-<pre><code class="language-bash">npm run config:generate
+<pre><code class="language-bash">npm run config:setup
 </code></pre>
 <aside class="callout callout-positive"><p><strong>What is <code>&quot;appCheckDebugToken&quot;</code> and why pin the UUID in <code>.env</code>?</strong></p>
 <ul>

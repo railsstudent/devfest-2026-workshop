@@ -265,16 +265,15 @@ APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""
 
 Leave `APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""` empty for your first run.
 
-4. Run the setup scripts to generate your Firebase config object and fetch your Remote Config defaults:
+4. Run the setup script to generate your Firebase config object and fetch your Remote Config defaults:
 
 ```bash
-npm run config:generate
-npm run config:fetch
+npm run config:setup
 ```
 
-Here is exactly what each script does on your machine:
+Here is exactly what `npm run config:setup` runs on your machine:
 
-* **`npm run config:generate`** (`firebase/scripts/generate-firebase-config.mjs`):
+* **`firebase/scripts/generate-firebase-config.mjs`** (first step):
   * **Reads:** `firebase/.env` and `.firebaserc` (`default` project).
   * **Runs:** `npx firebase apps:list WEB --json --project default` and `npx firebase apps:sdkconfig WEB <appId> --json --project default` via the Firebase CLI.
   * **Writes:** `public/firebase.config.json`.
@@ -301,7 +300,7 @@ Successfully generated .../public/firebase.config.json
 }
 ```
 
-* **`npm run config:fetch`** (`firebase/scripts/get-firebase-remote-config.mjs`):
+* **`firebase/scripts/get-firebase-remote-config.mjs`** (second step):
   * **Reads:** `.firebaserc` (`default` project).
   * **Runs:** `npx firebase remoteconfig:get --json --project default` via the Firebase CLI.
   * **Writes:** `public/remote-config-defaults.json`.
@@ -318,14 +317,14 @@ Successfully wrote .../public/remote-config-defaults.json
 }
 ```
 
-*Tip: Calling these Firebase CLI scripts is free, though subject to standard API rate limits—run them manually when needed rather than inside a loop or file watcher.*
+*Tip: Calling `npm run config:setup` is free, though subject to standard API rate limits—run it manually when needed rather than inside a loop or file watcher.*
 
 > aside positive
-> **Slow Wi-Fi / CLI Fallback:** If the Firebase CLI scripts time out on venue Wi-Fi, you can create both files manually from the Firebase Console:
+> **Slow Wi-Fi / CLI Fallback:** If `npm run config:setup` times out on venue Wi-Fi, you can create both files manually from the Firebase Console:
 > * **`public/firebase.config.json`**: Go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Your apps**, select **Config** under **SDK setup and configuration**, copy your `firebaseConfig` values into `"app"` (using valid JSON double-quoted keys as shown above), and add `"appCheckDebugToken": ""`.
 > * **`public/remote-config-defaults.json`**: Go to **Firebase** -> **DevOps & Engagement** -> **Feature Flagging** -> **Remote Config**, click the top-right `⋮` menu -> **Download default values**, select **`.json`**, click **Download file**, and save/rename the downloaded `remote_config_defaults.json` file to `public/remote-config-defaults.json` (note the hyphens).
 
-**What this means:** Even though Firebase Web SDK keys are public identifiers by design, committing an `apiKey` (`AIzaSy...`) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping `public/firebase.config.json` in `.gitignore` and generating it locally via script avoids noisy scanner alerts, while `npm run config:fetch` syncs `public/remote-config-defaults.json` with your project's Remote Config default values.
+**What this means:** Even though Firebase Web SDK keys are public identifiers by design, committing an `apiKey` (`AIzaSy...`) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping `public/firebase.config.json` in `.gitignore` and generating it locally via script avoids noisy scanner alerts, while `npm run config:setup` also syncs `public/remote-config-defaults.json` with your project's Remote Config default values.
 
 <!-- ------------------------ -->
 
@@ -428,7 +427,7 @@ APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"
 2. In a separate terminal, regenerate `public/firebase.config.json` so `"appCheckDebugToken"` contains your registered UUID (the running emulator hot-reloads the change automatically; refresh `http://localhost:5005` if needed):
 
 ```bash
-npm run config:generate
+npm run config:setup
 ```
 
 > aside positive

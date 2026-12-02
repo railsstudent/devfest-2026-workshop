@@ -250,35 +250,22 @@ To find it in the Firebase Console, go to ⚙️ **Firebase** -> **Settings** ->
 }
 ```
 
-3. Copy `firebase/.env.example` to `firebase/.env`:
+3. Run the App Check setup script to register a local debug token, create `firebase/.env`, and generate `public/firebase.config.json`:
 
 ```bash
-cp firebase/.env.example firebase/.env
+npm run appcheck:setup
 ```
 
-Open `firebase/.env` and clear the placeholder value so `APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""` is empty for your first run:
-
-```env
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN=""
-```
-
-The setup script automatically detects the single Web App in your Firebase project (make sure your project has exactly one Web App).
-
-4. Run the setup script to generate your Firebase config object and fetch your Remote Config defaults:
-
-```bash
-npm run config:setup
-```
-
-Here is exactly what `npm run config:setup` runs on your machine:
-
-* **`firebase/scripts/generate-firebase-config.mjs`** (first step):
-  * **Reads:** `firebase/.env` and `.firebaserc` (`default` project).
-  * **Runs:** `npx firebase apps:list WEB --json --project default` and `npx firebase apps:sdkconfig WEB <appId> --json --project default` via the Firebase CLI.
-  * **Writes:** `public/firebase.config.json`.
-  * **Expected Output:**
+Here is what `npm run appcheck:setup` (`firebase/scripts/setup-appcheck-debug-token.mjs`) does:
+* **Runs:** `npx firebase apps:list WEB --json --project default` to detect the single Web App in your Firebase project (make sure your project has exactly one Web App), then `npx firebase appcheck:debugtokens:create --app <appId> --display-name "devfest-local" --no-save-local --project default --force --json`.
+* **Writes:** `APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<your-app-check-debug-token>"` in `firebase/.env`.
+* **Calls:** `firebase/scripts/generate-firebase-config.mjs` internally (`npx firebase apps:sdkconfig WEB <appId> --json --project default`) to generate `public/firebase.config.json` with `"appCheckDebugToken"` already populated.
+* **Expected Output:**
 
 ```text
+Found Web App "<Firebase Web App Display Name>" with appId: 1:...:web:... Creating App Check debug token "devfest-local"...
+Updated APP_FIREBASE_APPCHECK_DEBUG_TOKEN in .../firebase/.env
+Regenerating public/firebase.config.json...
 Success: Loaded .env file
 Querying Firebase CLI for Web App...
 Found Web App "<Firebase Web App Display Name>" with appId: 1:...:web:... Fetching SDK configuration...
@@ -295,11 +282,17 @@ Successfully generated .../public/firebase.config.json
     "messagingSenderId": "<your-sender-id>",
     "appId": "<your-app-id>"
   },
-  "appCheckDebugToken": ""
+  "appCheckDebugToken": "<your-app-check-debug-token>"
 }
 ```
 
-* **`firebase/scripts/get-firebase-remote-config.mjs`** (second step):
+4. Fetch your Remote Config template defaults into `public/remote-config-defaults.json`:
+
+```bash
+npm run config:fetch
+```
+
+* **`firebase/scripts/get-firebase-remote-config.mjs`:**
   * **Reads:** `.firebaserc` (`default` project).
   * **Runs:** `npx firebase remoteconfig:get --json --project default` via the Firebase CLI.
   * **Writes:** `public/remote-config-defaults.json`.
@@ -316,14 +309,14 @@ Successfully wrote .../public/remote-config-defaults.json
 }
 ```
 
-*Tip: Calling `npm run config:setup` is free, though subject to standard API rate limits—run it manually when needed rather than inside a loop or file watcher.*
+*Tip: Calling `npm run appcheck:setup` and `npm run config:fetch` is free, though subject to standard API rate limits—run them manually when needed rather than inside a loop or file watcher.*
 
 > aside positive
-> **Slow Wi-Fi / CLI Fallback:** If `npm run config:setup` times out on venue Wi-Fi, you can create both files manually from the Firebase Console:
-> * **`public/firebase.config.json`**: Go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Your apps**, select **Config** under **SDK setup and configuration**, copy your `firebaseConfig` values into `"app"` (using valid JSON double-quoted keys as shown above), and add `"appCheckDebugToken": ""`.
+> **Slow Wi-Fi / CLI Fallback:** If `npm run appcheck:setup` or `npm run config:fetch` times out on venue Wi-Fi, you can create both files manually from the Firebase Console:
+> * **`public/firebase.config.json`**: Go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Your apps**, select **Config** under **SDK setup and configuration**, copy your `firebaseConfig` values into `"app"` (using valid JSON double-quoted keys as shown above), and add `"appCheckDebugToken": ""`. Once the emulator is running, complete **Appendix: Manual Fallback — Register App Check Debug Token** so App Check accepts your local requests.
 > * **`public/remote-config-defaults.json`**: Go to **Firebase** -> **DevOps & Engagement** -> **Feature Flagging** -> **Remote Config**, click the top-right `⋮` menu -> **Download default values**, select **`.json`**, click **Download file**, and save/rename the downloaded `remote_config_defaults.json` file to `public/remote-config-defaults.json` (note the hyphens).
 
-**What this means:** Even though Firebase Web SDK keys are public identifiers by design, committing an `apiKey` (`AIzaSy...`) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping `public/firebase.config.json` in `.gitignore` and generating it locally via script avoids noisy scanner alerts, while `npm run config:setup` also syncs `public/remote-config-defaults.json` with your project's Remote Config default values.
+**What this means:** Even though Firebase Web SDK keys are public identifiers by design, committing an `apiKey` (`AIzaSy...`) to a repository triggers automated secret-scanning warning emails from GitHub and Google Cloud. Keeping `public/firebase.config.json` in `.gitignore` and generating it locally via `npm run appcheck:setup` avoids noisy scanner alerts, while `npm run config:fetch` syncs `public/remote-config-defaults.json` with your project's Remote Config default values.
 
 <!-- ------------------------ -->
 
@@ -331,10 +324,9 @@ Successfully wrote .../public/remote-config-defaults.json
 
 Duration: 2
 
-Because your Firebase project enforces **App Check**, initializing Firebase locally happens in three short steps across the next tabs:
+Because your Firebase project enforces **App Check**, initializing Firebase locally happens in two short steps across this tab and the next:
 1. Initialize `FirebaseApp` in `ConfigService` and hook it into `app.config.ts`.
-2. Enable `AppCheck` with `ReCaptchaEnterpriseProvider` in debug mode and register your debug token in the Firebase Console.
-3. Save the debug token in `firebase/.env` and regenerate `public/firebase.config.json` (see [Use App Check with the debug provider](https://firebase.google.com/docs/ai-logic/app-check?api=dev)).
+2. Enable `AppCheck` with `ReCaptchaEnterpriseProvider` in debug mode using the registered debug token already saved in `public/firebase.config.json` (see [Use App Check with the debug provider](https://firebase.google.com/docs/ai-logic/app-check?api=dev)).
 
 1. Open `src/app/core/firebase/config.service.ts`:
    * Open `public/firebase.config.json` to inspect its contents, then at the top of `config.service.ts`, import `firebaseConfig` from `'@/public/firebase.config.json'` (enabled via `"resolveJsonModule": true` in `tsconfig.json`):
@@ -368,9 +360,9 @@ import firebaseConfig from '@/public/firebase.config.json';
 
 <!-- ------------------------ -->
 
-## Part 2: Configure App Check Debug Mode and Register Your Debug Token in `ConfigService`
+## Part 2: Configure App Check Debug Mode in `ConfigService`
 
-Duration: 4
+Duration: 2
 
 1. Open `src/app/core/firebase/config.service.ts` and inside `initialize()` (right below `this.#firebaseApp = initializeApp(firebaseConfig.app);`), configure `FIREBASE_APPCHECK_DEBUG_TOKEN` and initialize App Check:
 
@@ -387,6 +379,11 @@ Duration: 4
 
 > aside positive
 > **Why does `'dummyKey'` in `ReCaptchaEnterpriseProvider` work here?** `initializeAppCheck()` requires a provider instance such as `ReCaptchaEnterpriseProvider`. However, when `FIREBASE_APPCHECK_DEBUG_TOKEN` is set, the Firebase App Check SDK intercepts token requests and exchanges your local debug token instead of calling reCAPTCHA Enterprise. In a production deployment, you replace `'dummyKey'` with a real reCAPTCHA Enterprise site key created in Google Cloud (see [Get started using App Check with reCAPTCHA Enterprise on web apps](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider) if you are interested in configuring this provider).
+>
+> **What is `"appCheckDebugToken"` and why pin the UUID in `.env`?**
+> * **Already registered:** `npm run appcheck:setup` already registered the `devfest-local` debug token in Firebase Console (**Firebase -> App Check -> Apps -> Your apps -> `⋮` -> Manage debug tokens**) and saved it to `firebase/.env` and `public/firebase.config.json`.
+> * **Why not leave it as `true`?** When `FIREBASE_APPCHECK_DEBUG_TOKEN` is `true`, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to `"appCheckDebugToken"` lets **all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token**.
+> * **Why keep it out of Git?** Unlike your Firebase Web `apiKey`, an `appCheckDebugToken` grants verified access to your protected backend resources (including Firebase AI Logic quota) and **must remain private**. Keeping `firebase/.env` and `public/firebase.config.json` in `.gitignore` ensures you never commit your debug token to GitHub.
 
 2. If the Firebase App Hosting emulator is not already running, start it:
 
@@ -394,46 +391,7 @@ Duration: 4
 npm run firebase:emulators:start
 ```
 
-3. Navigate to `http://localhost:5005` in your browser and open **Chrome DevTools -> Console**. Find the App Check debug log:
-
-```text
-Firebase App Check debug token: <app check debug token>
-```
-
-Copy `<app check debug token>` and paste it to a temporary location first.
-
-4. In the **Firebase Console**, go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, and select **Manage debug tokens** -> **Add debug token**.
-
-<img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
-
-5. Input a recognizable name (for example, `Local Dev`), paste `<app check debug token>` into **Value**, and click **Save**.
-
-**What this means:** Authorizes your local debug token in Firebase App Check so Firebase AI Logic accepts requests from your local machine while keeping App Check enforcement active.
-
-<!-- ------------------------ -->
-
-## Part 2: Update `firebase/.env` and Regenerate `public/firebase.config.json`
-
-Duration: 2
-
-1. Paste that exact registered UUID into `APP_FIREBASE_APPCHECK_DEBUG_TOKEN` in `firebase/.env`:
-
-```env
-APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"
-```
-
-2. In a separate terminal, regenerate `public/firebase.config.json` so `"appCheckDebugToken"` contains your registered UUID (the running emulator hot-reloads the change automatically; refresh `http://localhost:5005` if needed):
-
-```bash
-npm run config:setup
-```
-
-> aside positive
-> **What is `"appCheckDebugToken"` and why pin the UUID in `.env`?**
-> * **Why not leave it as `true`?** When `FIREBASE_APPCHECK_DEBUG_TOKEN` is `true`, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to `"appCheckDebugToken"` lets **all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token**.
-> * **Why keep it out of Git?** Unlike your Firebase Web `apiKey`, an `appCheckDebugToken` grants verified access to your protected backend resources (including Firebase AI Logic quota) and **must remain private**. Keeping `firebase/.env` and `public/firebase.config.json` in `.gitignore` ensures you never commit your debug token to GitHub.
-
-**What this means:** Firebase AI Logic blocks unverified requests when App Check is enforced; initializing `FirebaseApp` + `AppCheck` on startup and pinning your registered debug token in `firebase/.env` authorizes your local environment across browsers without exposing secrets in Git.
+**What this means:** Firebase AI Logic blocks unverified requests when App Check is enforced; initializing `FirebaseApp` + `AppCheck` on startup with your registered debug token in `public/firebase.config.json` authorizes your local environment across browsers without exposing secrets in Git.
 
 <!-- ------------------------ -->
 
@@ -941,3 +899,27 @@ Click the **Save template** button to save all the changes.
 
 1. Click **Create formatted test request** to verify the request.
 2. Click **Run Prompt test** to get the result.
+
+<!-- ------------------------ -->
+
+## Appendix: Manual Fallback — Register App Check Debug Token
+
+Duration: 0
+
+> aside positive
+> **Skip this appendix** if `npm run appcheck:setup` succeeded in Part 2.
+
+If `npm run appcheck:setup` timed out and you created `public/firebase.config.json` manually with `"appCheckDebugToken": ""`, register a debug token manually after starting the emulator (`npm run firebase:emulators:start`) and configuring App Check in `ConfigService`:
+
+1. Navigate to `http://localhost:5005` in your browser and open **Chrome DevTools -> Console**. Find the App Check debug log and copy `<app check debug token>`:
+
+```text
+Firebase App Check debug token: <app check debug token>
+```
+
+2. In the **Firebase Console**, go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, and select **Manage debug tokens** -> **Add debug token**.
+
+<img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+3. Input a recognizable name (for example, `devfest-local`), paste `<app check debug token>` into **Value**, and click **Save**.
+4. Pin that registered UUID in `public/firebase.config.json` (`"appCheckDebugToken": "<app check debug token>"`) and in `firebase/.env` (`APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"`) so `npm run build` (`prebuild`) preserves it.

@@ -595,8 +595,8 @@ node create-templates.mjs
 <h3>Expected Output</h3>
 <p>After publishing, the Remote Config <strong>Parameters</strong> list displays both parameters with their default Server Prompt Template IDs:</p>
 <ul>
-<li><strong><code>countryTemplateId</code></strong> (<code>String</code>): <code>country-food-guide-v-0-0-1</code> — <em>Country Prompt Template Id</em></li>
-<li><strong><code>summarizeTemplateId</code></strong> (<code>String</code>): <code>summarize-youtube-url-v-0-0-1</code> — <em>Summarize Template Id</em></li>
+<li><strong><code>countryTemplateId</code></strong> (<code>String</code>): <code>country-food-guide-v0-0-1</code> — <em>Country Prompt Template Id</em></li>
+<li><strong><code>summarizeTemplateId</code></strong> (<code>String</code>): <code>summarize-youtube-url-v0-0-1</code> — <em>Summarize Template Id</em></li>
 </ul>
 <img src="images/remote-config-overview.png" alt="New remote config parameters" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><p>Your Angular application will fetch these values at runtime so you can switch prompt template versions in Firebase without redeploying the frontend.</p>
 
@@ -1003,15 +1003,7 @@ Successfully generated .../public/firebase.config.json
 </aside>
 <p>Finally, add a real-time Remote Config listener in <code>ConfigService</code> so updates to <code>AppRemoteConfig</code> take effect in-memory <strong>without refreshing the page</strong>, then revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code>.</p>
 <ol>
-<li>Open <code>src/app/core/firebase/config.service.ts</code> and update the <code>@angular/core</code> and <code>firebase/remote-config</code> imports at the top of the file:</li>
-</ol>
-<pre><code class="language-typescript">import { DestroyRef, inject, isDevMode, Service, signal } from &#39;@angular/core&#39;;
-// ...omitted...
-import type { RemoteConfig, Unsubscribe } from &#39;firebase/remote-config&#39;;
-import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate } from &#39;firebase/remote-config&#39;;
-</code></pre>
-<ol start="2">
-<li>Add <code>#unsubscribe</code> below <code>#ai: AI | null = null;</code>, then add <code>private registerRemoteConfigListener</code> at the bottom of <code>ConfigService</code> (see <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener">Add a real-time Remote Config listener</a>):</li>
+<li>Open <code>src/app/core/firebase/config.service.ts</code> and add <code>#unsubscribe</code> below <code>#ai: AI | null = null;</code>, then add <code>private registerRemoteConfigListener</code> at the bottom of <code>ConfigService</code> (see <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener">Add a real-time Remote Config listener</a>):</li>
 </ol>
 <pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
 
@@ -1046,7 +1038,7 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
   }
 </code></pre>
 <p><strong>What <code>onConfigUpdate(...)</code> does:</strong> <code>onConfigUpdate(remoteConfig, ...)</code> opens a real-time streaming listener to Firebase Remote Config and returns an <code>Unsubscribe</code> function (stored in <code>this.#unsubscribe</code>). Whenever a new Remote Config version is published, the <code>next</code> callback runs <code>await activate(remoteConfig)</code> to apply the newly fetched values in-memory and updates <code>this.#appConfig.set(...)</code>, so Angular components react immediately without a page reload; <code>error</code> and <code>complete</code> log connection errors or when listening stops.</p>
-<ol start="3">
+<ol start="2">
 <li>Inside <code>loadRemoteConfig()</code>, call <code>this.registerRemoteConfigListener(rc);</code> right after <code>this.#appConfig.set(...)</code>:</li>
 </ol>
 <pre><code class="language-typescript">  private async loadRemoteConfig(): Promise&lt;void&gt; {
@@ -1063,7 +1055,7 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
     }
   }
 </code></pre>
-<ol start="4">
+<ol start="3">
 <li>Finally, add <code>#destroyRef</code> right below <code>#unsubscribe</code> and add <code>constructor()</code> to clean up the listener when <code>ConfigService</code> is destroyed:</li>
 </ol>
 <pre><code class="language-typescript">  #unsubscribe: Unsubscribe | null = null;
@@ -1081,7 +1073,7 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
 <p><strong>What <code>this.#destroyRef.onDestroy(...)</code> does:</strong> Angular&#39;s <code>DestroyRef</code> registers a cleanup callback that runs automatically when <code>ConfigService</code> is destroyed (such as during app teardown or hot module reload). Calling <code>this.#unsubscribe()</code> closes the real-time <code>onConfigUpdate</code> stream and resets <code>#unsubscribe</code> to <code>null</code> to prevent memory leaks or dangling listeners.</p>
 <aside class="callout callout-positive"><p><strong>Note:</strong> Real-time Remote Config updates require enabling the <strong>Firebase Remote Config Realtime API</strong> in your Google Cloud project and keeping an active streaming connection. If conference Wi-Fi drops the stream, refresh the page as a fallback.</p>
 </aside>
-<ol start="5">
+<ol start="4">
 <li>Revert <code>countryTemplateId</code> back to <code>country-food-guide-v0-0-1</code> in <code>firebase/remote-config-template.json</code>:<ul>
 <li>Run <code>npm run config:pull</code> to pull the latest template.</li>
 <li>Open <code>firebase/remote-config-template.json</code> and update <code>countryTemplateId</code>&#39;s <code>defaultValue.value</code> back to <code>&quot;country-food-guide-v0-0-1&quot;</code>:</li>
@@ -1099,7 +1091,7 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
 <ul>
 <li>Run <code>npm run config:push</code> to publish the updated <code>firebase/remote-config-template.json</code> back to Firebase (or update and publish in <strong>Firebase Console -&gt; Remote Config</strong>).</li>
 </ul>
-<ol start="6">
+<ol start="5">
 <li><strong>Without refreshing</strong> <code>http://localhost:5005</code>, submit <code>Japan</code> again. <code>CountryComponent</code> reads the updated <code>countryTemplateId</code> from <code>ConfigService.appConfig()</code> and reverts to generating the <strong>Food Guide</strong>.</li>
 </ol>
 <p><strong>What this means:</strong> Demonstrates real-time Remote Config + Angular Signal reactivity—your running app picks up server-side template changes instantly in memory without even a browser refresh.</p>

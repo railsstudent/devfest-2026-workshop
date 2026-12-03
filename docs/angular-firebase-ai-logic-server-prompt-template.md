@@ -362,7 +362,7 @@ import firebaseConfig from '@/public/firebase.config.json';
 
 ## Part 2: Configure App Check Debug Mode in `ConfigService`
 
-Duration: 2
+Duration: 3
 
 1. Open `src/app/core/firebase/config.service.ts` and inside `initialize()` (right below `this.#firebaseApp = initializeApp(firebaseConfig.app);`), configure `FIREBASE_APPCHECK_DEBUG_TOKEN` and initialize App Check:
 
@@ -381,11 +381,14 @@ Duration: 2
 > **Why does `'dummyKey'` in `ReCaptchaEnterpriseProvider` work here?** `initializeAppCheck()` requires a provider instance such as `ReCaptchaEnterpriseProvider`. However, when `FIREBASE_APPCHECK_DEBUG_TOKEN` is set, the Firebase App Check SDK intercepts token requests and exchanges your local debug token instead of calling reCAPTCHA Enterprise. In a production deployment, you replace `'dummyKey'` with a real reCAPTCHA Enterprise site key created in Google Cloud (see [Get started using App Check with reCAPTCHA Enterprise on web apps](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider) if you are interested in configuring this provider).
 >
 > **What is `"appCheckDebugToken"` and why pin the UUID in `.env`?**
-> * **Already registered:** `npm run appcheck:setup` already registered the `devfest-local` debug token in Firebase Console (**Firebase -> App Check -> Apps -> Your apps -> `⋮` -> Manage debug tokens**) and saved it to `firebase/.env` and `public/firebase.config.json`.
 > * **Why not leave it as `true`?** When `FIREBASE_APPCHECK_DEBUG_TOKEN` is `true`, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to `"appCheckDebugToken"` lets **all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token**.
 > * **Why keep it out of Git?** Unlike your Firebase Web `apiKey`, an `appCheckDebugToken` grants verified access to your protected backend resources (including Firebase AI Logic quota) and **must remain private**. Keeping `firebase/.env` and `public/firebase.config.json` in `.gitignore` ensures you never commit your debug token to GitHub.
 
-2. If the Firebase App Hosting emulator is not already running, start it:
+2. Verify in the **Firebase Console** that your debug token is registered: go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, select **Manage debug tokens**, and confirm **`devfest-local`** is listed.
+
+<img src="images/app-check-manage-debug-token.png" alt="Verify registered app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
+3. If the Firebase App Hosting emulator is not already running, start it:
 
 ```bash
 npm run firebase:emulators:start
@@ -414,6 +417,20 @@ Now that `FirebaseApp` and `AppCheck` are initialized, create the Firebase AI Lo
 > **Why `AgentPlatformBackend` and `useLimitedUseAppCheckTokens`?**
 > * **`new AgentPlatformBackend('global')`**: Connects Firebase AI Logic to the Agent Platform Gemini API backend.
 > * **`useLimitedUseAppCheckTokens: true`**: Requests single-use App Check tokens for AI Logic calls, adding replay protection for sensitive generative AI endpoints.
+
+### Alternative: `GoogleAIBackend()`
+
+In regions where the **Gemini Developer API** is supported (for example, Malaysia), you can use `GoogleAIBackend()` instead of `AgentPlatformBackend('global')` (Blaze is still required for Nano Banana image generation; see **Appendix: `AgentPlatformBackend` vs. `GoogleAIBackend`** for a side-by-side comparison):
+
+```typescript
+import { getAI, GoogleAIBackend } from 'firebase/ai';
+
+// ...
+    this.#ai = getAI(this.#firebaseApp, {
+      backend: new GoogleAIBackend(),
+      useLimitedUseAppCheckTokens: true,
+    });
+```
 
 **What this means:** Initializes your `AI` backend singleton on `ConfigService` with App Check protection enabled, ready for services to call `configService.aiBackend`.
 
@@ -591,7 +608,7 @@ npm run config:push
 
 <!-- ------------------------ -->
 
-## Bonus: Add Real-Time Remote Config Listener & Revert Without Refresh
+## Part 2: Add Real-Time Remote Config Listener & Revert Without Refresh
 
 Duration: 5
 
@@ -923,3 +940,14 @@ Firebase App Check debug token: <app check debug token>
 
 3. Input a recognizable name (for example, `devfest-local`), paste `<app check debug token>` into **Value**, and click **Save**.
 4. Pin that registered UUID in `public/firebase.config.json` (`"appCheckDebugToken": "<app check debug token>"`) and in `firebase/.env` (`APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"`) so `npm run build` (`prebuild`) preserves it.
+
+<!-- ------------------------ -->
+
+## Appendix: `AgentPlatformBackend` vs. `GoogleAIBackend`
+
+Duration: 0
+
+| Backend | API Provider | Regional Support | Billing / Notes |
+| --- | --- | --- | --- |
+| `new AgentPlatformBackend('global')` | Agent Platform / Vertex AI | Global (works in Hong Kong, Yangon, Malaysia, etc.) | Used in this workshop; requires Blaze plan |
+| `new GoogleAIBackend()` | Gemini Developer API | Supported regions only (e.g., Malaysia; unavailable in Hong Kong and Yangon) | Free Spark plan for text models; Blaze still required for Nano Banana image generation |

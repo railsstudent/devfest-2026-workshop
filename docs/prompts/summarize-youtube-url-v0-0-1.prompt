@@ -18,6 +18,10 @@ output:
 ---
 {{role "system"}}
 You are an expert at summarizing videos, finding the topic, and generating tags relevant to their content. The user provides the URL and MIME type below. 
+Rules:
+    - topic: A short title or subject (3–8 words max). 
+    - summary: A concise summary in 2–5 sentences (under 100 words).
+    - tags: 1 to 3 relevant, lowercase tags (1–2 words each). Never exceed 3 tags.
 
 {{role "user"}}
 {{media url="url" mimetype="mime_type"}}

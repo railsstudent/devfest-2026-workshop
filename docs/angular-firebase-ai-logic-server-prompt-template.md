@@ -12,7 +12,7 @@ feedback link:     https://github.com/railsstudent/devfest-2026-workshop
 
 ## Overview and Prerequisites
 
-Duration: 2
+Duration: 4
 
 Welcome to the **Build an Angular Web App with Firebase AI Logic Server Prompt Templates** workshop! This workshop is split into two parts:
 
@@ -31,7 +31,7 @@ Welcome to the **Build an Angular Web App with Firebase AI Logic Server Prompt T
 
 ## Part 1: Create a Firebase Project and Web App
 
-Duration: 3
+Duration: 5
 
 1. Go to the Firebase Console at <a href="https://console.firebase.google.com/u/0/" target="_blank" rel="noopener">https://console.firebase.google.com/u/0/</a> to create a new Firebase project.
 
@@ -55,7 +55,7 @@ Duration: 3
 
 ## Part 1: Enable Firebase AI Logic
 
-Duration: 2
+Duration: 3
 
 ### Enable Firebase AI Logic
 
@@ -77,7 +77,7 @@ Duration: 2
 
 ## Part 1: Enable App Check
 
-Duration: 2
+Duration: 4
 
 1. In the Firebase Console sidebar, navigate to **Firebase -> Security -> App Check -> APIs**.
 2. Look for **Firebase AI Logic** and expand the accordion item.
@@ -99,7 +99,7 @@ Duration: 2
 
 ## Part 1: Assign Billing Account to the Firebase Project
 
-Duration: 2
+Duration: 4
 
 To use Gemini models and features in Firebase AI Logic, link your redeemed Google Cloud Credits billing account to your Firebase project:
 
@@ -116,11 +116,14 @@ To use Gemini models and features in Firebase AI Logic, link your redeemed Googl
 
 ## Part 1: Create Server Prompt Templates via Cloud Shell
 
-Duration: 4
+Duration: 7
 
 Instead of creating all three templates manually one by one, you can create them in a few seconds using **Cloud Shell** directly inside the Firebase Console, then inspect and test them in the UI.
 
-1. In the Firebase Console top-right bar, click the **Cloud Shell** (`>_`) icon (click **Authorize** if prompted).
+1. In the Firebase Console right-side bar, click the **Cloud Shell** (`>_`) icon (click **Authorize** if prompted).
+
+<img src="images/firebase-cloud-shell.jpg" alt="Open Cloud Shell from the Firebase Console right-side bar" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
+
 2. Run these three short commands in Cloud Shell to download and run the template creation script:
 
 ```bash
@@ -168,7 +171,7 @@ PROJECT_ID=<your-firebase-project-id> node create-templates.mjs
 
 ## Part 1: Configure Firebase Remote Config
 
-Duration: 2
+Duration: 4
 
 In the Firebase Console sidebar, navigate to **Firebase -> DevOps & Engagement -> Feature Flagging -> Remote Config**. Instead of adding parameters manually one by one, you can upload a JSON template file that defines both Server Prompt Template ID parameters (`countryTemplateId` and `summarizeTemplateId`), their `STRING` data types, descriptions, and default values in a single step.
 
@@ -217,7 +220,7 @@ Your Angular application will fetch these values at runtime so you can switch pr
 
 ## Part 2: Clone Starter Repo, Link `.firebaserc`, and Run Setup Scripts
 
-Duration: 5
+Duration: 8
 
 In Part 2, the Angular UI is already built for you. Your focus is connecting the Angular services to Firebase—**App Check (Debug Mode)**, **Remote Config**, and **Firebase AI Logic Server Prompt Templates**—and wiring the component generate buttons.
 
@@ -322,7 +325,7 @@ Successfully wrote .../public/remote-config-defaults.json
 
 ## Part 2: Initialize Firebase in `ConfigService`
 
-Duration: 2
+Duration: 3
 
 Because your Firebase project enforces **App Check**, initializing Firebase locally happens in two short steps across this tab and the next:
 1. Initialize `FirebaseApp` in `ConfigService` and hook it into `app.config.ts`.
@@ -362,7 +365,7 @@ import firebaseConfig from '@/public/firebase.config.json';
 
 ## Part 2: Configure App Check Debug Mode in `ConfigService`
 
-Duration: 3
+Duration: 5
 
 1. Open `src/app/core/firebase/config.service.ts` and inside `initialize()` (right below `this.#firebaseApp = initializeApp(firebaseConfig.app);`), configure `FIREBASE_APPCHECK_DEBUG_TOKEN` and initialize App Check:
 
@@ -400,7 +403,7 @@ npm run firebase:emulators:start
 
 ## Part 2: Create the Firebase AI Backend in `ConfigService`
 
-Duration: 2
+Duration: 4
 
 Now that `FirebaseApp` and `AppCheck` are initialized, create the Firebase AI Logic backend instance in `ConfigService` so the rest of your app can access it via `aiBackend`.
 
@@ -438,7 +441,7 @@ import { getAI, GoogleAIBackend } from 'firebase/ai';
 
 ## Part 2: Fetch Server Template IDs into `AppRemoteConfig` in `ConfigService`
 
-Duration: 4
+Duration: 5
 
 Next, update `ConfigService` to fetch your Remote Config parameters and store them in the `#appConfig` signal (`AppRemoteConfig`), which is exposed as the read-only `appConfig` signal.
 
@@ -486,7 +489,7 @@ import remoteConfigDefault from '@/public/remote-config-defaults.json';
 
 ## Part 2: Implement `AiService` for Server Prompt Templates
 
-Duration: 2
+Duration: 4
 
 Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemplateGenerativeModel`) and exposes `generateResponse` and `generateInlineData` for calling server prompt templates.
 
@@ -538,7 +541,7 @@ Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemp
 
 ## Part 2: Test the App on `http://localhost:5005`
 
-Duration: 3
+Duration: 5
 
 Verify that the entire local stack works end-to-end before testing Remote Config template switching.
 
@@ -553,7 +556,7 @@ Verify that the entire local stack works end-to-end before testing Remote Config
 
 ## Part 2: Update `countryTemplateId` to Animal Guide and Refresh
 
-Duration: 3
+Duration: 4
 
 Now update `countryTemplateId` in Remote Config from `country-food-guide-v0-0-1` to `country-animal-guide-v0-0-1` using the CLI scripts, then refresh the browser to see the AI output change with **zero Angular code changes and zero redeployment**.
 
@@ -610,7 +613,7 @@ npm run config:push
 
 ## Part 2: Add Real-Time Remote Config Listener & Revert Without Refresh
 
-Duration: 5
+Duration: 6
 
 > aside positive
 > **Optional Bonus:** If we are short on time during the workshop, you can skip this step—your app already supports switching Server Prompt Templates via Remote Config on refresh. Try this if you finish early or after the session!
@@ -726,12 +729,40 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
 > aside positive
 > **Congratulations!** You have built a secure Angular + Firebase AI Logic application using App Check (with local Debug Mode), Remote Config template versioning with real-time updates, and multimodal Server Prompt Templates grounded with Google Search.
 
-### Further Reading & Resources
+<!-- ------------------------ -->
+
+## Resources
+
+Duration: 0
+
+Explore the official documentation for the services and tools used in this workshop:
+
+### Firebase AI Logic
+
+* **Firebase AI Logic Overview**: <a href="https://firebase.google.com/docs/ai-logic" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic</a>
+* **Get started with Firebase AI Logic Server Prompt Templates**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a>
+
+### Firebase App Check & reCAPTCHA Enterprise
+
+* **Firebase App Check Overview**: <a href="https://firebase.google.com/docs/app-check" target="_blank" rel="noopener">https://firebase.google.com/docs/app-check</a>
+* **Get started using App Check with reCAPTCHA Enterprise on Web**: <a href="https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider" target="_blank" rel="noopener">https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider</a>
+* **Enforce App Check for Firebase AI Logic**: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a>
+* **Google Cloud reCAPTCHA Console (Web Fraud Defense)**: <a href="https://console.cloud.google.com/security/recaptcha" target="_blank" rel="noopener">https://console.cloud.google.com/security/recaptcha</a>
+
+### Firebase Remote Config
+
+* **Firebase Remote Config Overview**: <a href="https://firebase.google.com/docs/remote-config" target="_blank" rel="noopener">https://firebase.google.com/docs/remote-config</a>
+* **Get started with Firebase Remote Config on Web**: <a href="https://firebase.google.com/docs/remote-config/get-started?platform=web" target="_blank" rel="noopener">https://firebase.google.com/docs/remote-config/get-started?platform=web</a>
+* **Manage Server Prompt Template versions with Remote Config**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a>
+
+### Firebase App Hosting & Firebase CLI
+
+* **Firebase App Hosting Overview**: <a href="https://firebase.google.com/docs/app-hosting" target="_blank" rel="noopener">https://firebase.google.com/docs/app-hosting</a>
+* **Firebase CLI Reference & Guide**: <a href="https://firebase.google.com/docs/cli" target="_blank" rel="noopener">https://firebase.google.com/docs/cli</a>
+
+### Angular
 
 * **Angular Documentation**: <a href="https://angular.dev" target="_blank" rel="noopener">https://angular.dev</a>
-* **Get started with Firebase AI Logic Server Prompt Templates**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a>
-* **Enforce App Check for Firebase AI Logic**: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a>
-* **Manage Server Prompt Template versions with Remote Config**: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a>
 
 <!-- ------------------------ -->
 

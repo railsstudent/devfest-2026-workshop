@@ -273,7 +273,7 @@
   <header class="topbar">
     <h1 class="topbar-title">Build an Angular Web App with Firebase AI Logic Server Prompt Templates</h1>
     <div class="topbar-meta">
-      <span>Total: ~46 min</span>
+      <span>Total: ~75 min</span>
       <a href="https://github.com/railsstudent/devfest-2026-workshop" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
   </header>
@@ -363,16 +363,21 @@
 
         <button class="step-nav-item" data-step="16" type="button">
           <span class="step-num">17</span>
-          <span class="step-label">Appendix: Manual Fallback — Create Server Prompt Templates</span>
+          <span class="step-label">Resources</span>
         </button>
 
         <button class="step-nav-item" data-step="17" type="button">
           <span class="step-num">18</span>
-          <span class="step-label">Appendix: Manual Fallback — Register App Check Debug Token</span>
+          <span class="step-label">Appendix: Manual Fallback — Create Server Prompt Templates</span>
         </button>
 
         <button class="step-nav-item" data-step="18" type="button">
           <span class="step-num">19</span>
+          <span class="step-label">Appendix: Manual Fallback — Register App Check Debug Token</span>
+        </button>
+
+        <button class="step-nav-item" data-step="19" type="button">
+          <span class="step-num">20</span>
           <span class="step-label">Appendix: AgentPlatformBackend vs. GoogleAIBackend</span>
         </button>
     </nav>
@@ -382,7 +387,7 @@
       <section class="step-panel active" data-step="0">
         <div class="step-header">
           <h2>1. Overview and Prerequisites</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>Welcome to the <strong>Build an Angular Web App with Firebase AI Logic Server Prompt Templates</strong> workshop! This workshop is split into two parts:</p>
@@ -405,7 +410,7 @@
       <section class="step-panel" data-step="1">
         <div class="step-header">
           <h2>2. Part 1: Create a Firebase Project and Web App</h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
+          <span class="step-duration">Estimated duration: 5 min</span>
         </div>
         <div class="step-body">
           <ol>
@@ -428,7 +433,7 @@
       <section class="step-panel" data-step="2">
         <div class="step-header">
           <h2>3. Part 1: Enable Firebase AI Logic</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 3 min</span>
         </div>
         <div class="step-body">
           <h3>Enable Firebase AI Logic</h3>
@@ -453,7 +458,7 @@
       <section class="step-panel" data-step="3">
         <div class="step-header">
           <h2>4. Part 1: Enable App Check</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <ol>
@@ -482,7 +487,7 @@
       <section class="step-panel" data-step="4">
         <div class="step-header">
           <h2>5. Part 1: Assign Billing Account to the Firebase Project</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>To use Gemini models and features in Firebase AI Logic, link your redeemed Google Cloud Credits billing account to your Firebase project:</p>
@@ -502,12 +507,14 @@
       <section class="step-panel" data-step="5">
         <div class="step-header">
           <h2>6. Part 1: Create Server Prompt Templates via Cloud Shell</h2>
-          <span class="step-duration">Estimated duration: 4 min</span>
+          <span class="step-duration">Estimated duration: 7 min</span>
         </div>
         <div class="step-body">
           <p>Instead of creating all three templates manually one by one, you can create them in a few seconds using <strong>Cloud Shell</strong> directly inside the Firebase Console, then inspect and test them in the UI.</p>
 <ol>
-<li>In the Firebase Console top-right bar, click the <strong>Cloud Shell</strong> (<code>&gt;_</code>) icon (click <strong>Authorize</strong> if prompted).</li>
+<li>In the Firebase Console right-side bar, click the <strong>Cloud Shell</strong> (<code>&gt;_</code>) icon (click <strong>Authorize</strong> if prompted).</li>
+</ol>
+<img src="images/firebase-cloud-shell.jpg" alt="Open Cloud Shell from the Firebase Console right-side bar" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol start="2">
 <li>Run these three short commands in Cloud Shell to download and run the template creation script:</li>
 </ol>
 <pre><code class="language-bash">REPO=&quot;https://raw.githubusercontent.com/railsstudent/devfest-2026-workshop/main&quot;
@@ -553,7 +560,7 @@ node create-templates.mjs
       <section class="step-panel" data-step="6">
         <div class="step-header">
           <h2>7. Part 1: Configure Firebase Remote Config</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>In the Firebase Console sidebar, navigate to <strong>Firebase -&gt; DevOps &amp; Engagement -&gt; Feature Flagging -&gt; Remote Config</strong>. Instead of adding parameters manually one by one, you can upload a JSON template file that defines both Server Prompt Template ID parameters (<code>countryTemplateId</code> and <code>summarizeTemplateId</code>), their <code>STRING</code> data types, descriptions, and default values in a single step.</p>
@@ -599,7 +606,7 @@ node create-templates.mjs
       <section class="step-panel" data-step="7">
         <div class="step-header">
           <h2>8. Part 2: Clone Starter Repo, Link <code>.firebaserc</code>, and Run Setup Scripts</h2>
-          <span class="step-duration">Estimated duration: 5 min</span>
+          <span class="step-duration">Estimated duration: 8 min</span>
         </div>
         <div class="step-body">
           <p>In Part 2, the Angular UI is already built for you. Your focus is connecting the Angular services to Firebase—<strong>App Check (Debug Mode)</strong>, <strong>Remote Config</strong>, and <strong>Firebase AI Logic Server Prompt Templates</strong>—and wiring the component generate buttons.</p>
@@ -693,7 +700,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="8">
         <div class="step-header">
           <h2>9. Part 2: Initialize Firebase in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 3 min</span>
         </div>
         <div class="step-body">
           <p>Because your Firebase project enforces <strong>App Check</strong>, initializing Firebase locally happens in two short steps across this tab and the next:</p>
@@ -737,7 +744,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="9">
         <div class="step-header">
           <h2>10. Part 2: Configure App Check Debug Mode in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
+          <span class="step-duration">Estimated duration: 5 min</span>
         </div>
         <div class="step-body">
           <ol>
@@ -775,7 +782,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="10">
         <div class="step-header">
           <h2>11. Part 2: Create the Firebase AI Backend in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>Now that <code>FirebaseApp</code> and <code>AppCheck</code> are initialized, create the Firebase AI Logic backend instance in <code>ConfigService</code> so the rest of your app can access it via <code>aiBackend</code>.</p>
@@ -811,7 +818,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="11">
         <div class="step-header">
           <h2>12. Part 2: Fetch Server Template IDs into <code>AppRemoteConfig</code> in <code>ConfigService</code></h2>
-          <span class="step-duration">Estimated duration: 4 min</span>
+          <span class="step-duration">Estimated duration: 5 min</span>
         </div>
         <div class="step-body">
           <p>Next, update <code>ConfigService</code> to fetch your Remote Config parameters and store them in the <code>#appConfig</code> signal (<code>AppRemoteConfig</code>), which is exposed as the read-only <code>appConfig</code> signal.</p>
@@ -860,7 +867,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="12">
         <div class="step-header">
           <h2>13. Part 2: Implement <code>AiService</code> for Server Prompt Templates</h2>
-          <span class="step-duration">Estimated duration: 2 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>Now implement <code>AiService</code>, which uses <code>aiBackend</code> from <code>ConfigService</code> (<code>getTemplateGenerativeModel</code>) and exposes <code>generateResponse</code> and <code>generateInlineData</code> for calling server prompt templates.</p>
@@ -915,7 +922,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="13">
         <div class="step-header">
           <h2>14. Part 2: Test the App on <code>http://localhost:5005</code></h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
+          <span class="step-duration">Estimated duration: 5 min</span>
         </div>
         <div class="step-body">
           <p>Verify that the entire local stack works end-to-end before testing Remote Config template switching.</p>
@@ -935,7 +942,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="14">
         <div class="step-header">
           <h2>15. Part 2: Update <code>countryTemplateId</code> to Animal Guide and Refresh</h2>
-          <span class="step-duration">Estimated duration: 3 min</span>
+          <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
           <p>Now update <code>countryTemplateId</code> in Remote Config from <code>country-food-guide-v0-0-1</code> to <code>country-animal-guide-v0-0-1</code> using the CLI scripts, then refresh the browser to see the AI output change with <strong>zero Angular code changes and zero redeployment</strong>.</p>
@@ -989,7 +996,7 @@ Successfully generated .../public/firebase.config.json
       <section class="step-panel" data-step="15">
         <div class="step-header">
           <h2>16. Part 2: Add Real-Time Remote Config Listener &amp; Revert Without Refresh</h2>
-          <span class="step-duration">Estimated duration: 5 min</span>
+          <span class="step-duration">Estimated duration: 6 min</span>
         </div>
         <div class="step-body">
           <aside class="callout callout-positive"><p><strong>Optional Bonus:</strong> If we are short on time during the workshop, you can skip this step—your app already supports switching Server Prompt Templates via Remote Config on refresh. Try this if you finish early or after the session!</p>
@@ -1098,20 +1105,51 @@ import { activate, fetchAndActivate, getRemoteConfig, getString, onConfigUpdate 
 <p><strong>What this means:</strong> Demonstrates real-time Remote Config + Angular Signal reactivity—your running app picks up server-side template changes instantly in memory without even a browser refresh.</p>
 <aside class="callout callout-positive"><p><strong>Congratulations!</strong> You have built a secure Angular + Firebase AI Logic application using App Check (with local Debug Mode), Remote Config template versioning with real-time updates, and multimodal Server Prompt Templates grounded with Google Search.</p>
 </aside>
-<h3>Further Reading &amp; Resources</h3>
-<ul>
-<li><strong>Angular Documentation</strong>: <a href="https://angular.dev" target="_blank" rel="noopener">https://angular.dev</a></li>
-<li><strong>Get started with Firebase AI Logic Server Prompt Templates</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a></li>
-<li><strong>Enforce App Check for Firebase AI Logic</strong>: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a></li>
-<li><strong>Manage Server Prompt Template versions with Remote Config</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a></li>
-</ul>
 
         </div>
       </section>
 
       <section class="step-panel" data-step="16">
         <div class="step-header">
-          <h2>17. Appendix: Manual Fallback — Create Server Prompt Templates</h2>
+          <h2>17. Resources</h2>
+          
+        </div>
+        <div class="step-body">
+          <p>Explore the official documentation for the services and tools used in this workshop:</p>
+<h3>Firebase AI Logic</h3>
+<ul>
+<li><strong>Firebase AI Logic Overview</strong>: <a href="https://firebase.google.com/docs/ai-logic" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic</a></li>
+<li><strong>Get started with Firebase AI Logic Server Prompt Templates</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/get-started?api=dev</a></li>
+</ul>
+<h3>Firebase App Check &amp; reCAPTCHA Enterprise</h3>
+<ul>
+<li><strong>Firebase App Check Overview</strong>: <a href="https://firebase.google.com/docs/app-check" target="_blank" rel="noopener">https://firebase.google.com/docs/app-check</a></li>
+<li><strong>Get started using App Check with reCAPTCHA Enterprise on Web</strong>: <a href="https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider" target="_blank" rel="noopener">https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider</a></li>
+<li><strong>Enforce App Check for Firebase AI Logic</strong>: <a href="https://firebase.google.com/docs/ai-logic/app-check?api=dev" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/app-check?api=dev</a></li>
+<li><strong>Google Cloud reCAPTCHA Console (Web Fraud Defense)</strong>: <a href="https://console.cloud.google.com/security/recaptcha" target="_blank" rel="noopener">https://console.cloud.google.com/security/recaptcha</a></li>
+</ul>
+<h3>Firebase Remote Config</h3>
+<ul>
+<li><strong>Firebase Remote Config Overview</strong>: <a href="https://firebase.google.com/docs/remote-config" target="_blank" rel="noopener">https://firebase.google.com/docs/remote-config</a></li>
+<li><strong>Get started with Firebase Remote Config on Web</strong>: <a href="https://firebase.google.com/docs/remote-config/get-started?platform=web" target="_blank" rel="noopener">https://firebase.google.com/docs/remote-config/get-started?platform=web</a></li>
+<li><strong>Manage Server Prompt Template versions with Remote Config</strong>: <a href="https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener" target="_blank" rel="noopener">https://firebase.google.com/docs/ai-logic/server-prompt-templates/versioning-with-remote-config?api=dev#add-a-real-time-remote-config-listener</a></li>
+</ul>
+<h3>Firebase App Hosting &amp; Firebase CLI</h3>
+<ul>
+<li><strong>Firebase App Hosting Overview</strong>: <a href="https://firebase.google.com/docs/app-hosting" target="_blank" rel="noopener">https://firebase.google.com/docs/app-hosting</a></li>
+<li><strong>Firebase CLI Reference &amp; Guide</strong>: <a href="https://firebase.google.com/docs/cli" target="_blank" rel="noopener">https://firebase.google.com/docs/cli</a></li>
+</ul>
+<h3>Angular</h3>
+<ul>
+<li><strong>Angular Documentation</strong>: <a href="https://angular.dev" target="_blank" rel="noopener">https://angular.dev</a></li>
+</ul>
+
+        </div>
+      </section>
+
+      <section class="step-panel" data-step="17">
+        <div class="step-header">
+          <h2>18. Appendix: Manual Fallback — Create Server Prompt Templates</h2>
           
         </div>
         <div class="step-body">
@@ -1276,9 +1314,9 @@ You are an expert at summarizing videos, finding the topic, and generating tags 
         </div>
       </section>
 
-      <section class="step-panel" data-step="17">
+      <section class="step-panel" data-step="18">
         <div class="step-header">
-          <h2>18. Appendix: Manual Fallback — Register App Check Debug Token</h2>
+          <h2>19. Appendix: Manual Fallback — Register App Check Debug Token</h2>
           
         </div>
         <div class="step-body">
@@ -1301,9 +1339,9 @@ You are an expert at summarizing videos, finding the topic, and generating tags 
         </div>
       </section>
 
-      <section class="step-panel" data-step="18">
+      <section class="step-panel" data-step="19">
         <div class="step-header">
-          <h2>19. Appendix: <code>AgentPlatformBackend</code> vs. <code>GoogleAIBackend</code></h2>
+          <h2>20. Appendix: <code>AgentPlatformBackend</code> vs. <code>GoogleAIBackend</code></h2>
           
         </div>
         <div class="step-body">

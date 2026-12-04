@@ -870,9 +870,9 @@ Successfully generated .../public/firebase.config.json
           <span class="step-duration">Estimated duration: 4 min</span>
         </div>
         <div class="step-body">
-          <p>Now implement <code>AiService</code>, which uses <code>aiBackend</code> from <code>ConfigService</code> (<code>getTemplateGenerativeModel</code>) and exposes <code>generateResponse</code> and <code>generateInlineData</code> for calling server prompt templates.</p>
+          <p>Now implement <code>AiService</code> using <code>aiBackend</code> from <code>ConfigService</code> (<code>getTemplateGenerativeModel</code>). Notice how the service demonstrates both <strong>streaming</strong> (<code>generateContentStream</code> for progressive structured JSON) and <strong>non-streaming</strong> (<code>generateContent</code> for complete inline images).</p>
 <ol>
-<li>Open <code>src/app/core/firebase/ai.service.ts</code> and implement <code>getTemplateModel()</code>, <code>generateResponse()</code>, and <code>generateInlineData()</code>:</li>
+<li>Open <code>src/app/core/firebase/ai.service.ts</code> and implement <code>getTemplateModel()</code> to lazily initialize and cache the <code>TemplateGenerativeModel</code>:</li>
 </ol>
 <pre><code class="language-typescript">// ...omitted...
 
@@ -882,21 +882,32 @@ Successfully generated .../public/firebase.config.json
     }
     return this.#templateModel;
   }
+</code></pre>
+<ol start="2">
+<li><strong>Streaming (<code>generateContentStream</code>)</strong>: Implement <code>generateResponse()</code> to stream incremental text chunks and yield <code>Partial&lt;T&gt;</code> updates using the provided <code>parseChunkResponse()</code> helper (which repairs incomplete JSON with <code>jsonrepair</code>):</li>
+</ol>
+<pre><code class="language-typescript">  async *generateResponse&lt;T = unknown&gt;(request: TemplateRequest): AsyncGenerator&lt;Partial&lt;T&gt; | undefined&gt; {
+    const result = await this.getTemplateModel().generateContentStream(request);
 
-  async generateResponse(request: TemplateRequest): Promise&lt;Part | undefined&gt; {
-    const result = await this.getTemplateModel().generateContent(request);
-    const response = result.response;
-
-    const firstContent = (response.candidates || []).find((c) =&gt; c.content.parts.length &gt; 0);
-    if (firstContent?.content) {
-      const firstPart = firstContent?.content.parts.find((part) =&gt; part.type === &#39;text&#39; &amp;&amp; !!part.text);
-      return firstPart;
+    let accumulatedText = &#39;&#39;;
+    for await (const chunk of result.stream) {
+      accumulatedText = accumulatedText + chunk.text();
+      yield this.parseChunkResponse&lt;T&gt;(accumulatedText);
     }
 
-    return undefined;
-  }
+    // streaming is 100% completed. Resolve the final Response promise
+    const finalResponse = await result.response;
+    if (finalResponse) {
+      yield this.parseChunkResponse&lt;T&gt;(finalResponse.text());
+    }
 
-  async generateInlineData(request: TemplateRequest): Promise&lt;string&gt; {
+    yield undefined;
+  }
+</code></pre>
+<ol start="3">
+<li><strong>Non-streaming (<code>generateContent</code>)</strong>: Implement <code>generateInlineData()</code> to wait for the complete response and return the generated image as a Base64 <code>data:</code> URL:</li>
+</ol>
+<pre><code class="language-typescript">  async generateInlineData(request: TemplateRequest): Promise&lt;string&gt; {
     const result = await this.getTemplateModel().generateContent(request);
     const response = result.response;
 
@@ -911,9 +922,13 @@ Successfully generated .../public/firebase.config.json
 </code></pre>
 <p><strong>What this means:</strong></p>
 <ul>
-<li><strong>Centralized template calls:</strong> Both methods accept a <code>TemplateRequest</code> (<code>templateId</code> and <code>templateVariables</code>) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.</li>
-<li><strong><code>getTemplateModel()</code>:</strong> Lazily creates and caches a <code>TemplateGenerativeModel</code> instance from <code>aiBackend</code> so all template calls reuse it.</li>
-<li><strong><code>generateResponse</code> vs. <code>generateInlineData</code>:</strong> <code>generateResponse</code> finds the first non-empty candidate and returns its first text <code>Part</code> (<code>Part | undefined</code>) for text or structured JSON responses, while <code>generateInlineData</code> extracts the first image from <code>inlineDataParts()</code> and returns it as a Base64 <code>data:</code> URL <code>string</code> (or <code>&#39;&#39;</code> if none).</li>
+<li><strong>Centralized template calls:</strong> Both public methods accept a <code>TemplateRequest</code> (<code>templateId</code> and <code>templateVariables</code>) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.</li>
+<li><strong><code>getTemplateModel()</code>:</strong> Lazily creates and caches a <code>TemplateGenerativeModel</code> instance from <code>aiBackend</code> so both streaming and non-streaming calls reuse it.</li>
+<li><strong>Streaming vs. non-streaming:</strong><ul>
+<li><strong>Streaming (<code>generateResponse</code>):</strong> Calls <code>generateContentStream(request)</code> and returns an <code>AsyncGenerator&lt;Partial&lt;T&gt; | undefined&gt;</code>, using <code>jsonrepair</code> inside <code>parseChunkResponse()</code> so the UI can render structured JSON fields progressively before the full response finishes.</li>
+<li><strong>Non-streaming (<code>generateInlineData</code>):</strong> Calls <code>generateContent(request)</code>, waits for the full image payload, and extracts the first image from <code>inlineDataParts()</code> as a Base64 <code>data:</code> URL <code>string</code> (or <code>&#39;&#39;</code> if none).</li>
+</ul>
+</li>
 </ul>
 
         </div>

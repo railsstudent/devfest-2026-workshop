@@ -491,9 +491,9 @@ import remoteConfigDefault from '@/public/remote-config-defaults.json';
 
 Duration: 4
 
-Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemplateGenerativeModel`) and exposes `generateResponse` and `generateInlineData` for calling server prompt templates.
+Now implement `AiService` using `aiBackend` from `ConfigService` (`getTemplateGenerativeModel`). Notice how the service demonstrates both **streaming** (`generateContentStream` for progressive structured JSON) and **non-streaming** (`generateContent` for complete inline images).
 
-1. Open `src/app/core/firebase/ai.service.ts` and implement `getTemplateModel()`, `generateResponse()`, and `generateInlineData()`:
+1. Open `src/app/core/firebase/ai.service.ts` and implement `getTemplateModel()` to lazily initialize and cache the `TemplateGenerativeModel`:
 
 ```typescript
 // ...omitted...
@@ -504,20 +504,33 @@ Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemp
     }
     return this.#templateModel;
   }
+```
 
-  async generateResponse(request: TemplateRequest): Promise<Part | undefined> {
-    const result = await this.getTemplateModel().generateContent(request);
-    const response = result.response;
+2. **Streaming (`generateContentStream`)**: Implement `generateResponse()` to stream incremental text chunks and yield `Partial<T>` updates using the provided `parseChunkResponse()` helper (which repairs incomplete JSON with `jsonrepair`):
 
-    const firstContent = (response.candidates || []).find((c) => c.content.parts.length > 0);
-    if (firstContent?.content) {
-      const firstPart = firstContent?.content.parts.find((part) => part.type === 'text' && !!part.text);
-      return firstPart;
+```typescript
+  async *generateResponse<T = unknown>(request: TemplateRequest): AsyncGenerator<Partial<T> | undefined> {
+    const result = await this.getTemplateModel().generateContentStream(request);
+
+    let accumulatedText = '';
+    for await (const chunk of result.stream) {
+      accumulatedText = accumulatedText + chunk.text();
+      yield this.parseChunkResponse<T>(accumulatedText);
     }
 
-    return undefined;
-  }
+    // streaming is 100% completed. Resolve the final Response promise
+    const finalResponse = await result.response;
+    if (finalResponse) {
+      yield this.parseChunkResponse<T>(finalResponse.text());
+    }
 
+    yield undefined;
+  }
+```
+
+3. **Non-streaming (`generateContent`)**: Implement `generateInlineData()` to wait for the complete response and return the generated image as a Base64 `data:` URL:
+
+```typescript
   async generateInlineData(request: TemplateRequest): Promise<string> {
     const result = await this.getTemplateModel().generateContent(request);
     const response = result.response;
@@ -533,9 +546,11 @@ Now implement `AiService`, which uses `aiBackend` from `ConfigService` (`getTemp
 ```
 
 **What this means:**
-- **Centralized template calls:** Both methods accept a `TemplateRequest` (`templateId` and `templateVariables`) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.
-- **`getTemplateModel()`:** Lazily creates and caches a `TemplateGenerativeModel` instance from `aiBackend` so all template calls reuse it.
-- **`generateResponse` vs. `generateInlineData`:** `generateResponse` finds the first non-empty candidate and returns its first text `Part` (`Part | undefined`) for text or structured JSON responses, while `generateInlineData` extracts the first image from `inlineDataParts()` and returns it as a Base64 `data:` URL `string` (or `''` if none).
+- **Centralized template calls:** Both public methods accept a `TemplateRequest` (`templateId` and `templateVariables`) so prompts, model settings, and Google Search grounding remain protected on Firebase servers.
+- **`getTemplateModel()`:** Lazily creates and caches a `TemplateGenerativeModel` instance from `aiBackend` so both streaming and non-streaming calls reuse it.
+- **Streaming vs. non-streaming:**
+  - **Streaming (`generateResponse`):** Calls `generateContentStream(request)` and returns an `AsyncGenerator<Partial<T> | undefined>`, using `jsonrepair` inside `parseChunkResponse()` so the UI can render structured JSON fields progressively before the full response finishes.
+  - **Non-streaming (`generateInlineData`):** Calls `generateContent(request)`, waits for the full image payload, and extracts the first image from `inlineDataParts()` as a Base64 `data:` URL `string` (or `''` if none).
 
 <!-- ------------------------ -->
 

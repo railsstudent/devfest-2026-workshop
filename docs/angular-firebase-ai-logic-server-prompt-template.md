@@ -21,9 +21,9 @@ Welcome to the **Build an Angular Web App with Firebase AI Logic Server Prompt T
 
 ### Prerequisites
 
-* **Node.js 24+** installed (<a href="https://nodejs.org/" target="_blank" rel="noopener">https://nodejs.org/</a>)
-* **Git** installed
-* A **Gmail / Google account**
+* **Node.js 24+** installed (<a href="https://nodejs.org/" target="_blank" rel="noopener">https://nodejs.org/</a>) — *not required if using Cloud Shell*
+* **Git** installed — *not required if using Cloud Shell*
+* A **Gmail / Google account** (you can run all Part 2 commands and edits directly inside **Cloud Shell** in the Firebase Console if you do not have Git or Node.js installed locally)
 * **Redeem the Google Cloud Credit** provided for this workshop before starting the Firebase billing setup.
 * A **stable internet connection** (needed for `npm install`, Firebase CLI scripts, and Gemini AI Logic API calls; manual Firebase Console fallbacks are included if conference Wi-Fi slows down the scripts).
 
@@ -224,7 +224,7 @@ Duration: 8
 
 In Part 2, the Angular UI is already built for you. Your focus is connecting the Angular services to Firebase—**App Check (Debug Mode)**, **Remote Config**, and **Firebase AI Logic Server Prompt Templates**—and wiring the component generate buttons.
 
-1. Clone the Angular starter repository and install dependencies:
+1. Clone the Angular starter repository and install dependencies in your local terminal (or in **Firebase Console Cloud Shell** if you do not have Git or Node.js installed locally):
 
 ```bash
 git clone https://github.com/railsstudent/devfest-2026-angular-ai-logic-starter.git
@@ -233,13 +233,16 @@ npm install
 ```
 
 > aside positive
-> **No global Angular CLI needed:** `@angular/cli` and `firebase-tools` are included in `devDependencies`, so `npm run firebase:emulators:start` and `npx firebase` work out of the box with **Node.js 24+**.
+> **No global Angular CLI needed:** `@angular/cli` and `firebase-tools` are included in `devDependencies`, so `npm run firebase:emulators:start` and `npx firebase` work out of the box with **Node.js 24+** (or in Cloud Shell).
+>
+> **Cloud Shell Editor:** If you are working in Cloud Shell, click **Open Editor** in the Cloud Shell toolbar to view and edit `.firebaserc` and the Angular files.
 >
 > **Starter vs. Solution:** The `main` branch contains the starter app with `// TODO` markers. If you get stuck, you can inspect the `solution` branch for the complete implementation.
 
-2. Log in to the Firebase CLI and set your Firebase **Project ID** as the `default` project in `.firebaserc`:
+2. Set your Firebase **Project ID** as the `default` project in `.firebaserc`. If you are working **locally**, log in to the Firebase CLI first (if you are in **Cloud Shell**, skip `npx firebase login`—Cloud Shell already uses your Firebase project's authentication):
 
 ```bash
+# Local only (skip in Cloud Shell)
 npx firebase login
 ```
 
@@ -387,7 +390,7 @@ Duration: 5
 > * **Why not leave it as `true`?** When `FIREBASE_APPCHECK_DEBUG_TOKEN` is `true`, the SDK generates a brand-new random debug token for every browser profile or incognito window, forcing you to register a new token each time. Assigning your registered UUID to `"appCheckDebugToken"` lets **all browsers (Chrome, Safari, Firefox, incognito) and restarts share the exact same debug token**.
 > * **Why keep it out of Git?** Unlike your Firebase Web `apiKey`, an `appCheckDebugToken` grants verified access to your protected backend resources (including Firebase AI Logic quota) and **must remain private**. Keeping `firebase/.env` and `public/firebase.config.json` in `.gitignore` ensures you never commit your debug token to GitHub.
 
-2. Verify in the **Firebase Console** that your debug token is registered: go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, select **Manage debug tokens**, and confirm **`devfest-local`** is listed.
+2. Verify in the **Firebase Console** that your debug token is registered. *(If you are using **Cloud Shell**, **duplicate your Firebase Console browser tab** first so your Cloud Shell session stays open in the original tab, and perform this check in the duplicated tab.)* Go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, select **Manage debug tokens**, and confirm **`devfest-local`** is listed.
 
 <img src="images/app-check-manage-debug-token.png" alt="Verify registered app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
 
@@ -560,7 +563,9 @@ Duration: 5
 
 Verify that the entire local stack works end-to-end before testing Remote Config template switching.
 
-1. Open `http://localhost:5005` in your browser.
+1. Open the running app in your browser:
+   * **Local:** Open `http://localhost:5005`.
+   * **Cloud Shell:** Click **Web Preview** in the Cloud Shell toolbar, select **Change port**, enter **`5005`**, and click **Change and Preview** to open the app in a new tab.
 2. **Test Country Guide**: Enter a country (for example, `Japan`) and click **Generate**. Verify that the app displays the dish description, the generated food image (`country-food-guide-v0-0-1`), and the Google Search grounding sources.
 
 3. **Test YouTube Summarizer**: Paste a public YouTube URL (for example, `https://www.youtube.com/watch?v=cGuyrANVi4A`) and click **Generate Summary**. Verify that `summarize-youtube-url-v0-0-1` returns a concise summary.
@@ -575,9 +580,10 @@ Duration: 4
 
 Now update `countryTemplateId` in Remote Config from `country-food-guide-v0-0-1` to `country-animal-guide-v0-0-1` using the CLI scripts, then refresh the browser to see the AI output change with **zero Angular code changes and zero redeployment**.
 
-1. Pull the live Remote Config template from Firebase into `firebase/remote-config-template.json`:
+1. Open a **new terminal tab** (`+` in the Cloud Shell or local terminal, leaving `npm run firebase:emulators:start` running in the first tab), navigate to the Angular app folder, and pull the live Remote Config template from Firebase into `firebase/remote-config-template.json`:
 
 ```bash
+cd ~/devfest-2026-angular-ai-logic-starter
 npm run config:pull
 ```
 
@@ -620,7 +626,7 @@ npm run config:push
 > aside positive
 > **Slow Wi-Fi / CLI Fallback:** If `config:pull` or `config:push` fails on conference Wi-Fi, open **Firebase Console -> Remote Config**, edit `countryTemplateId` to `country-animal-guide-v0-0-1`, click **Save**, and click **Publish changes**.
 
-4. **Refresh** your Angular app at `http://localhost:5005` and submit `Japan` again. The app now generates a **national animal** guide and image—with **no Angular code changes and no redeployment needed**.
+4. **Refresh** your Angular app at `http://localhost:5005` (or your Cloud Shell Web Preview tab) and submit `Japan` again. The app now generates a **national animal** guide and image—with **no Angular code changes and no redeployment needed**.
 
 **What this means:** Proves that changing Remote Config switches the live AI behavior and prompt template immediately on next fetch without rebuilding or redeploying your frontend.
 
@@ -713,7 +719,7 @@ Finally, add a real-time Remote Config listener in `ConfigService` so updates to
 > **Note:** Real-time Remote Config updates require enabling the **Firebase Remote Config Realtime API** in your Google Cloud project and keeping an active streaming connection. If conference Wi-Fi drops the stream, refresh the page as a fallback.
 
 4. Revert `countryTemplateId` back to `country-food-guide-v0-0-1` in `firebase/remote-config-template.json`:
-   * Run `npm run config:pull` to pull the latest template.
+   * In your second terminal tab (inside `devfest-2026-angular-ai-logic-starter`), run `npm run config:pull` to pull the latest template.
    * Open `firebase/remote-config-template.json` and update `countryTemplateId`'s `defaultValue.value` back to `"country-food-guide-v0-0-1"`:
 
 ```json
@@ -728,7 +734,7 @@ Finally, add a real-time Remote Config listener in `ConfigService` so updates to
 
    * Run `npm run config:push` to publish the updated `firebase/remote-config-template.json` back to Firebase (or update and publish in **Firebase Console -> Remote Config**).
 
-5. **Without refreshing** `http://localhost:5005`, submit `Japan` again. `CountryComponent` reads the updated `countryTemplateId` from `ConfigService.appConfig()` and reverts to generating the **Food Guide**.
+5. **Without refreshing** `http://localhost:5005` (or your Cloud Shell Web Preview tab), submit `Japan` again. `CountryComponent` reads the updated `countryTemplateId` from `ConfigService.appConfig()` and reverts to generating the **Food Guide**.
 
 **What this means:** Demonstrates real-time Remote Config + Angular Signal reactivity—your running app picks up server-side template changes instantly in memory without even a browser refresh.
 
@@ -799,7 +805,7 @@ For each template, copy the code blocks below into the corresponding sections in
 * **Configuration**:
 
 ```yaml
-model: "gemini-nano-banana-2.1"
+model: "gemini-nano-banana-3"
 config:
   candidateCount: 1
   thinkingConfig:
@@ -827,7 +833,7 @@ The input payload is a JSON object with a `country` property.
 First, use Google Search to look up and verify: (1) the accurate geographic map outline and national flag of {{country}}, and (2) the most iconic native wild animals of {{country}}, their exact scientific names, natural habitat regions, and current IUCN Red List conservation status. Then, generate a hyper-realistic 3D animal guide infographic poster for {{country}}. The country shape is rendered as a raised, textured terrain map floating on a clean light gray surface. The most iconic native wild animals of {{country}} are placed as highly detailed, photorealistic 3D sculpted miniature figures at their correct geographic habitats across the map — each animal must be anatomically accurate, instantly recognizable, and true to its natural environment. The terrain biomes change across the map to reflect each animal’s habitat. White paths connect the key regions across the terrain. Around the map, floating 3D decorative props are scattered: a pair of binoculars, a nature field journal, animal paw prints, a magnifying glass, and a postage stamp seal reading "Animal Guide to {{country}}" The national flag of {{country}} is shown as a small realistic folded flag in the upper right corner. Each animal has a bold black label on the map, and beside the map, each animal has a neat checklist showing: common name, scientific name, conservation status, and habitat region — in clean sans-serif typography. A large bold title at the top reads: “ANIMAL GUIDE TO {{country}}" in black uppercase typography with the word {{country}} in heavy bold. The overall aesthetic is premium editorial nature content — soft studio lighting, photorealistic 3D render, white/light gray background, clean layout.
 
 Apply this aspect ratio to the image: 1:1.
-Apply this resolution to the image: 512.
+Apply this resolution to the image: 1K.
 ```
 
 <img src="images/server-template-prompt.png" alt="Prompt Text" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
@@ -861,7 +867,7 @@ Click the **Save template** button to save all the changes.
 * **Configuration**:
 
 ```yaml
-model: "gemini-nano-banana-2.1"
+model: "gemini-nano-banana-3"
 config:
   candidateCount: 1
   thinkingConfig:
@@ -882,7 +888,7 @@ input:
 First, use Google Search to look up and verify: (1) the top 9 most iconic traditional dishes of {{country}}, their exact names, and their authentic visual presentation, and (2) the national flag, iconic landmarks, and traditional cultural symbols of {{country}}. Then generate a vintage editorial food poster, "Top 9 Dishes of {{country}}", aged parchment beige background, 3x3 grid layout of hyper-realistic photographed dishes each on a rustic ceramic plate, bold black and dark red serif typography for title, large country name in distressed slab-serif font, national flag top-left corner, iconic country landmarks illustrated in vintage engraving style as decorative header and footer borders, small cultural icon illustrations in corners (traditional figures, instruments, architecture), diamond ornamental dividers between sections, bold dish name caption beneath each photo, warm golden lighting on food, ultra-detailed, editorial infographic style.
 
 Apply this aspect ratio to the image: 2:3.
-Apply this resolution to the image: 512.
+Apply this resolution to the image: 1K.
 ```
 
 * **Prompt input**:
@@ -965,13 +971,13 @@ Duration: 0
 
 If `npm run appcheck:setup` timed out and you created `public/firebase.config.json` manually with `"appCheckDebugToken": ""`, register a debug token manually after starting the emulator (`npm run firebase:emulators:start`) and configuring App Check in `ConfigService`:
 
-1. Navigate to `http://localhost:5005` in your browser and open **Chrome DevTools -> Console**. Find the App Check debug log and copy `<app check debug token>`:
+1. Navigate to `http://localhost:5005` (or your Cloud Shell **Web Preview** tab on port `5005`) in your browser and open **Chrome DevTools -> Console**. Find the App Check debug log and copy `<app check debug token>`:
 
 ```text
 Firebase App Check debug token: <app check debug token>
 ```
 
-2. In the **Firebase Console**, go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, and select **Manage debug tokens** -> **Add debug token**.
+2. In the **Firebase Console** *(use a **duplicated tab** if you are running Cloud Shell so you do not interrupt your session)*, go to **Firebase -> App Check -> Apps -> Your apps**, click the **`⋮` (three dots)** menu on the right side of your web app row *(this menu is easy to miss)*, and select **Manage debug tokens** -> **Add debug token**.
 
 <img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" />
 

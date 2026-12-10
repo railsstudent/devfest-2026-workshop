@@ -820,7 +820,7 @@ input:
     country: string, The country name.
 ```
 
-The configuration specifies the model name (Nano Banana 2.1), thinking configuration, Google Search grounding tool, response modalities (image), and input payload.
+The configuration specifies the model name (Nano Banana 3), thinking configuration, Google Search grounding tool, response modalities (image), and input payload.
 
 The Google Search tool is used to verify the country map outline, national flag, and native animals.
 The input payload is a JSON object with a `country` property.

@@ -235,7 +235,9 @@ npm install
 > aside positive
 > **No global Angular CLI needed:** `@angular/cli` and `firebase-tools` are included in `devDependencies`, so `npm run firebase:emulators:start` and `npx firebase` work out of the box with **Node.js 24+** (or in Cloud Shell).
 >
-> **Cloud Shell Editor:** If you are working in Cloud Shell, click **Open Editor** in the Cloud Shell toolbar to view and edit `.firebaserc` and the Angular files.
+> **Cloud Shell Editor:** If you are working in Cloud Shell, click **Open Editor** in the Cloud Shell toolbar to view and edit the Angular files. Dotfiles like `.firebaserc` and `firebase/.env` are hidden in the Explorer by default—you can either:
+> * Enable **View -> Toggle Hidden Files** in the Editor menu, **or**
+> * Open them directly from the Cloud Shell terminal with `cloudshell edit .firebaserc` or `cloudshell edit firebase/.env`.
 >
 > **Starter vs. Solution:** The `main` branch contains the starter app. If you get stuck, you can inspect the `solution` branch for the complete implementation.
 
@@ -246,7 +248,7 @@ npm install
 npx firebase login
 ```
 
-To find it in the Firebase Console, go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Project ID**. Open `.firebaserc` and replace `<your-firebase-project-id>` with your Project ID:
+To find it in the Firebase Console, go to ⚙️ **Firebase** -> **Settings** -> **General** -> **Project ID**. Open `.firebaserc` *(in Cloud Shell, run `cloudshell edit .firebaserc` or enable **View -> Toggle Hidden Files**)* and replace `<your-firebase-project-id>` with your Project ID:
 
 ```json
 {
@@ -983,6 +985,11 @@ Firebase App Check debug token: <app check debug token>
 
 3. Input a recognizable name (for example, `devfest-local`), paste `<app check debug token>` into **Value**, and click **Save**.
 4. Pin that registered UUID in `public/firebase.config.json` (`"appCheckDebugToken": "<app check debug token>"`) and in `firebase/.env` (`APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"`) so `npm run build` (`prebuild`) preserves it.
+   * **Cloud Shell tip:** If `firebase/.env` is hidden in Cloud Shell Editor, either enable **View -> Toggle Hidden Files**, open it with `cloudshell edit firebase/.env`, or write it directly from the terminal:
+
+```bash
+echo 'APP_FIREBASE_APPCHECK_DEBUG_TOKEN="<app check debug token>"' > firebase/.env
+```
 
 <!-- ------------------------ -->
 

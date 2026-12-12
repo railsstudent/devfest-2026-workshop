@@ -618,7 +618,11 @@ cd devfest-2026-angular-ai-logic-starter
 npm install
 </code></pre>
 <aside class="callout callout-positive"><p><strong>No global Angular CLI needed:</strong> <code>@angular/cli</code> and <code>firebase-tools</code> are included in <code>devDependencies</code>, so <code>npm run firebase:emulators:start</code> and <code>npx firebase</code> work out of the box with <strong>Node.js 24+</strong> (or in Cloud Shell).</p>
-<p><strong>Cloud Shell Editor:</strong> If you are working in Cloud Shell, click <strong>Open Editor</strong> in the Cloud Shell toolbar to view and edit <code>.firebaserc</code> and the Angular files.</p>
+<p><strong>Cloud Shell Editor:</strong> If you are working in Cloud Shell, click <strong>Open Editor</strong> in the Cloud Shell toolbar to view and edit the Angular files. Dotfiles like <code>.firebaserc</code> and <code>firebase/.env</code> are hidden in the Explorer by default—you can either:</p>
+<ul>
+<li>Enable <strong>View -&gt; Toggle Hidden Files</strong> in the Editor menu, <strong>or</strong></li>
+<li>Open them directly from the Cloud Shell terminal with <code>cloudshell edit .firebaserc</code> or <code>cloudshell edit firebase/.env</code>.</li>
+</ul>
 <p><strong>Starter vs. Solution:</strong> The <code>main</code> branch contains the starter app. If you get stuck, you can inspect the <code>solution</code> branch for the complete implementation.</p>
 </aside>
 <ol start="2">
@@ -627,7 +631,7 @@ npm install
 <pre><code class="language-bash"># Local only (skip in Cloud Shell)
 npx firebase login
 </code></pre>
-<p>To find it in the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Project ID</strong>. Open <code>.firebaserc</code> and replace <code>&lt;your-firebase-project-id&gt;</code> with your Project ID:</p>
+<p>To find it in the Firebase Console, go to ⚙️ <strong>Firebase</strong> -&gt; <strong>Settings</strong> -&gt; <strong>General</strong> -&gt; <strong>Project ID</strong>. Open <code>.firebaserc</code> <em>(in Cloud Shell, run <code>cloudshell edit .firebaserc</code> or enable <strong>View -&gt; Toggle Hidden Files</strong>)</em> and replace <code>&lt;your-firebase-project-id&gt;</code> with your Project ID:</p>
 <pre><code class="language-json">{
   &quot;projects&quot;: {
     &quot;default&quot;: &quot;&lt;your-firebase-project-id&gt;&quot;
@@ -1347,8 +1351,13 @@ You are an expert at summarizing videos, finding the topic, and generating tags 
 </ol>
 <img src="images/app-check-manage-debug-token.png" alt="Register app check debug token" width="600" style="max-width: 100%; height: auto; border: 1px solid #e0e0e0; border-radius: 8px;" /><ol start="3">
 <li>Input a recognizable name (for example, <code>devfest-local</code>), paste <code>&lt;app check debug token&gt;</code> into <strong>Value</strong>, and click <strong>Save</strong>.</li>
-<li>Pin that registered UUID in <code>public/firebase.config.json</code> (<code>&quot;appCheckDebugToken&quot;: &quot;&lt;app check debug token&gt;&quot;</code>) and in <code>firebase/.env</code> (<code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;</code>) so <code>npm run build</code> (<code>prebuild</code>) preserves it.</li>
+<li>Pin that registered UUID in <code>public/firebase.config.json</code> (<code>&quot;appCheckDebugToken&quot;: &quot;&lt;app check debug token&gt;&quot;</code>) and in <code>firebase/.env</code> (<code>APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;</code>) so <code>npm run build</code> (<code>prebuild</code>) preserves it.<ul>
+<li><strong>Cloud Shell tip:</strong> If <code>firebase/.env</code> is hidden in Cloud Shell Editor, either enable <strong>View -&gt; Toggle Hidden Files</strong>, open it with <code>cloudshell edit firebase/.env</code>, or write it directly from the terminal:</li>
+</ul>
+</li>
 </ol>
+<pre><code class="language-bash">echo &#39;APP_FIREBASE_APPCHECK_DEBUG_TOKEN=&quot;&lt;app check debug token&gt;&quot;&#39; &gt; firebase/.env
+</code></pre>
 
         </div>
       </section>

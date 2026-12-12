@@ -237,7 +237,7 @@ npm install
 >
 > **Cloud Shell Editor:** If you are working in Cloud Shell, click **Open Editor** in the Cloud Shell toolbar to view and edit `.firebaserc` and the Angular files.
 >
-> **Starter vs. Solution:** The `main` branch contains the starter app with `// TODO` markers. If you get stuck, you can inspect the `solution` branch for the complete implementation.
+> **Starter vs. Solution:** The `main` branch contains the starter app. If you get stuck, you can inspect the `solution` branch for the complete implementation.
 
 2. Set your Firebase **Project ID** as the `default` project in `.firebaserc`. If you are working **locally**, log in to the Firebase CLI first (if you are in **Cloud Shell**, skip `npx firebase login`—Cloud Shell already uses your Firebase project's authentication):
 

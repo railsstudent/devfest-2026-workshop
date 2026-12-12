@@ -24,7 +24,7 @@ Welcome to the **Build an Angular Web App with Firebase AI Logic Server Prompt T
 * **Node.js 24+** installed (<a href="https://nodejs.org/" target="_blank" rel="noopener">https://nodejs.org/</a>) — *not required if using Cloud Shell*
 * **Git** installed — *not required if using Cloud Shell*
 * A **Gmail / Google account** (you can run all Part 2 commands and edits directly inside **Cloud Shell** in the Firebase Console if you do not have Git or Node.js installed locally)
-* **Redeem the Google Cloud Credit** provided for this workshop before starting the Firebase billing setup.
+* **Redeem the Google Cloud Credit** provided for this workshop before starting the Firebase billing setup. Credit Link: <a href="https://g.dev/credits/gdg-george-town-devfest-2026-12" target="_blank" rel="noopener">https://g.dev/credits/gdg-george-town-devfest-2026-12</a>
 * A **stable internet connection** (needed for `npm install`, Firebase CLI scripts, and Gemini AI Logic API calls; manual Firebase Console fallbacks are included if conference Wi-Fi slows down the scripts).
 
 <!-- ------------------------ -->
